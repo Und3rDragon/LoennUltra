@@ -12,6 +12,7 @@ local languageRegistry = require("language_registry")
 local utils = require("utils")
 local widgetUtils = require("ui.widgets.utils")
 local form = require("ui.forms.form")
+local formUtils = require("ui.utils.forms")
 local metadataEditor = require("ui.metadata_editor")
 local snapshotUtils = require("snapshot_utils")
 local history = require("history")
@@ -310,6 +311,7 @@ function metadataWindow.editMetadata(side)
 
     local language = languageRegistry.getLanguage()
     local windowTitle = tostring(language.ui.metadata_window.window_title)
+    local english = formUtils.getEnglishLanguage()
 
     local formData = prepareFormData(side)
     local fieldInformation = utils.deepcopy(defaultFieldInformation)
@@ -352,6 +354,11 @@ function metadataWindow.editMetadata(side)
 
         fieldInformation[field].displayName = tostring(metadataAttributes[fieldLanguageKey])
         fieldInformation[field].tooltipText = tostring(metadataDescriptions[fieldLanguageKey])
+
+        if english then
+            local englishAttributes = english.metadata[baseLanguageKey].attribute
+            formUtils.setEnglishPropertyName(fieldInformation[field], tostring(englishAttributes[fieldLanguageKey]))
+        end
     end
 
     local buttons = {

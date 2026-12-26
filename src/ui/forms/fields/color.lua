@@ -9,32 +9,8 @@ local colorPicker = require("ui.widgets.color_picker")
 local configs = require("configs")
 local xnaColors = require("consts.xna_colors")
 local utf8 = require("utf8")
-local languageRegistry = require("language_registry")
 
 local colorField = {}
-
-local function translateFieldLanguage(fieldName, key)
-    if type(fieldName) ~= "string" then
-        return nil
-    end
-
-    local language = languageRegistry.getLanguage()
-
-    for _, group in ipairs({"entities", "triggers"}) do
-        local root = language and language[group]
-        local default = root and root.default
-        local attributes = default and default.attributes
-        local map = attributes and attributes[key]
-
-        if map then
-            local entry = map[fieldName]
-
-            if entry and entry._exists then
-                return tostring(entry)
-            end
-        end
-    end
-end
 
 colorField.fieldType = "color"
 
@@ -193,7 +169,7 @@ function colorField.getElement(name, value, options)
     local allowXNAColors = options.allowXNAColors
     local allowEmpty = options.allowEmpty
 
-    local label = uiElements.label((not options.skipEntityTranslation and translateFieldLanguage(name, "name")) or options.displayName or name)
+    local label = formFieldUtils.getLabel(name, options)
     local field = uiElements.field(value or fallbackHexColor, fieldChanged(formField)):with({
         minWidth = minWidth,
         maxWidth = maxWidth,
@@ -229,7 +205,7 @@ function colorField.getElement(name, value, options)
     cacheFieldPreviewColor(field, value or "")
     field:setPlaceholder(value)
 
-    local tooltipText = (not options.skipEntityTranslation and translateFieldLanguage(name, "description")) or options.tooltipText
+    local tooltipText = (not options.skipEntityTranslation and formFieldUtils.translateFieldLanguage(name, "description")) or options.tooltipText
 
     if tooltipText then
         label.interactive = 1

@@ -31,29 +31,6 @@ local function translateEnum(value)
     return value
 end
 
-local function translateFieldLanguage(fieldName, key)
-    if type(fieldName) ~= "string" then
-        return nil
-    end
-
-    local language = languageRegistry.getLanguage()
-
-    for _, group in ipairs({"entities", "triggers"}) do
-        local root = language and language[group]
-        local default = root and root.default
-        local attributes = default and default.attributes
-        local map = attributes and attributes[key]
-
-        if map then
-            local entry = map[fieldName]
-
-            if entry and entry._exists then
-                return tostring(entry)
-            end
-        end
-    end
-end
-
 stringField.fieldType = "string"
 
 stringField._MT = {}
@@ -266,7 +243,7 @@ function stringField.getElement(name, value, options)
 
     local displayValue = getDisplayValue(displayTransformer, value)
 
-    local label = uiElements.label((not options.skipEntityTranslation and translateFieldLanguage(name, "name")) or options.displayName or name)
+    local label = formFieldUtils.getLabel(name, options)
     local field = uiElements.field(displayValue, fieldChanged(formField)):with({
         minWidth = minWidth,
         maxWidth = maxWidth
@@ -321,7 +298,7 @@ function stringField.getElement(name, value, options)
         end
     end
 
-    local tooltipText = (not options.skipEntityTranslation and translateFieldLanguage(name, "description")) or options.tooltipText
+    local tooltipText = (not options.skipEntityTranslation and formFieldUtils.translateFieldLanguage(name, "description")) or options.tooltipText
 
     if tooltipText then
         label.interactive = 1

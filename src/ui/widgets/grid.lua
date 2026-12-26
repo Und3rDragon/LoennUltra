@@ -44,6 +44,7 @@ function gridElement.getGrid(elements, columnCount, options)
     local outerPadding = options.outerPadding or gridStyle.outerPadding or 8
     local columnSpacing = options.columnSpacing or gridStyle.columnSpacing or gridStyle.spacing or 8
     local rowSpacing = options.rowSpacing or gridStyle.rowSpacing or gridStyle.spacing or 8
+    local centeredRows = options.centeredRows
 
     local column = 1
     local rows = 1
@@ -124,7 +125,7 @@ function gridElement.getGrid(elements, columnCount, options)
                     if element then
                         local centerVertically = rawget(element, "centerVertically")
 
-                        if centerVertically then
+                        if centerVertically or (centeredRows and centeredRows[y]) then
                             element.__gridY = offsetY
                             element.__gridY += math.floor((rowHeight - element.height) / 2)
 

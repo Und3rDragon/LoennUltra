@@ -7,6 +7,7 @@ local languageRegistry = require("language_registry")
 local utils = require("utils")
 local widgetUtils = require("ui.widgets.utils")
 local form = require("ui.forms.form")
+local formUtils = require("ui.utils.forms")
 local roomEditor = require("ui.room_editor")
 local roomStruct = require("structs.room")
 local tilesStruct = require("structs.tiles")
@@ -373,6 +374,8 @@ function roomWindow.createRoomWindow(room, editing)
 
     local roomAttributes = language.room.attribute
     local roomDescriptions = language.room.description
+    local english = formUtils.getEnglishLanguage()
+    local englishAttributes = english and english.room.attribute
 
     for _, field in ipairs(defaultFieldOrder) do
         if not fieldInformation[field] then
@@ -381,6 +384,10 @@ function roomWindow.createRoomWindow(room, editing)
 
         fieldInformation[field].displayName = tostring(roomAttributes[field])
         fieldInformation[field].tooltipText = tostring(roomDescriptions[field])
+
+        if english then
+            formUtils.setEnglishPropertyName(fieldInformation[field], tostring(englishAttributes[field]))
+        end
     end
 
     -- Make sure new rooms can't use name from template room

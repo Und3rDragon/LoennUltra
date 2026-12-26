@@ -3,6 +3,7 @@ return {
     alwaysShowNodes = true,
     extendedTriggerText = true,
     tooltipWaitDuration = 0,
+    showEnglishPropertyNames = false,
     openMapPosition = "startRoom",
 
     -- Tools and Interactions
