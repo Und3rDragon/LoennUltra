@@ -49,6 +49,9 @@ local cellHoverPreviewOwned = false
 local lastSelectedStylegrounds = {}
 local restoringStylegroundSelection = false
 
+-- Weak keys let each map's saved offsets expire with the document.
+local listScrollOffsets = setmetatable({}, {__mode = "k"})
+
 local parallaxTextureOptions
 
 local stylegroundWindowGroup = uiElements.group({})
@@ -3297,6 +3300,21 @@ function stylegroundWindow.getWindowContent(map)
     listForeground.interactionData = interactionData
     listBackground.interactionData = interactionData
 
+    local scrollOffsets = listScrollOffsets[map] or {}
+    listScrollOffsets[map] = scrollOffsets
+
+    local pendingScrollOffsets = table.shallowcopy(scrollOffsets)
+
+    for fg, list in pairs({[true] = listForeground, [false] = listBackground}) do
+        list.scrolledList:hook({
+            afterScroll = function(orig, self, ...)
+                pendingScrollOffsets[fg] = nil
+                scrollOffsets[fg] = -self.inner.y
+                orig(self, ...)
+            end
+        })
+    end
+
     interactionData.formContainerGroup = stylegroundFormGroup
     interactionData.stylegroundPreviewGroup = stylegroundPreview
     interactionData.stylegroundListElementFg = listForeground
@@ -3348,6 +3366,21 @@ function stylegroundWindow.getWindowContent(map)
 
                     stylegroundWindow.updateStylegroundForm(interactionData)
                     stylegroundWindow.updateStylegroundPreview(interactionData)
+                end
+
+                if pendingScrollOffsets[fg] then
+                    -- The tab is attached and laid out after its callback, and the selected
+                    -- row's form can change the viewport height during this pass.
+                    ui.runLate(function()
+                        local offset = pendingScrollOffsets[fg]
+
+                        if offset and currentInteractionData == interactionData
+                            and interactionData.stylegroundListElement == currentList then
+                            pendingScrollOffsets[fg] = nil
+                            local scroll = currentList.scrolledList
+                            scroll:onScroll(0, 0, 0, offset + scroll.inner.y, true)
+                        end
+                    end)
                 end
             end)
         end
