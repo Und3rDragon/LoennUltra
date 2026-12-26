@@ -235,10 +235,12 @@ settings.general.description.language=Language used by the editor interface.\nRe
 settings.ui.theme.attribute.themeName=Theme
 settings.ui.theme.attribute.uiScale=UI Scale
 settings.ui.lists.attribute.shrinkToFit=Adapt List Width to Content
+settings.editor.attribute.showEnglishPropertyNames=Show English property names
 
 settings.ui.theme.description.themeName=Visual theme used by Clöver. Additional themes can be added through plugins.
 settings.ui.theme.description.uiScale=Scale of user interface elements.\nRequires restart for some elements.
 settings.ui.lists.description.shrinkToFit=Make the lists on the sides exactly as wide as needed to display the content.\nIf disabled, lists will adapt to always fit the largest content.\nRequires restart.
+settings.editor.description.showEnglishPropertyNames=Show the same property names as the English editor below localized labels. Reopen a property editor to apply the change.
 
 # Settings - Editor - Search
 settings.ui.searching.attribute.searchCaseSensitive=Case Sensitive Search

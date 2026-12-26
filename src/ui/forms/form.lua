@@ -4,6 +4,8 @@ local uiUtils = require("ui.utils")
 
 local utils = require("utils")
 local configs = require("configs")
+local fonts = require("fonts")
+local formUtils = require("ui.utils.forms")
 
 local modHandler = require("mods")
 local pluginLoader = require("plugin_loader")
@@ -126,12 +128,110 @@ function forms.getFormFields(data, options)
     return elements
 end
 
+local function wrapEnglishPropertyName(font, text, width)
+    if not text:find("\n", 1, true) and font:getWidth(text) <= width then
+        return text
+    end
+
+    if text:find("%s") then
+        return uiUtils.getWrap(font, text, width)
+    end
+
+    -- Use camelCase, acronym and separator boundaries without adding spaces to the identifier.
+    local parts = text:gsub("(%u)(%u%l)", "%1 %2"):gsub("([%l%d])(%u)", "%1 %2"):gsub("([_./%-])", "%1 ")
+    local lines = {}
+    local line = ""
+
+    for part in parts:gmatch("%S+") do
+        local joined = line .. part
+
+        if font:getWidth(joined) <= width then
+            line = joined
+
+        else
+            if line ~= "" then
+                table.insert(lines, line)
+            end
+
+            -- A single segment may itself be wider than the available space.
+            local _, wrapped = font:getWrap(part, width)
+
+            for index = 1, #wrapped - 1 do
+                table.insert(lines, wrapped[index])
+            end
+
+            line = wrapped[#wrapped]
+        end
+    end
+
+    table.insert(lines, line)
+
+    return table.concat(lines, "\n")
+end
+
+local function getPropertyLabelStack(field, columnCount)
+    local englishName = formUtils.getPreparedEnglishPropertyName(field._options)
+
+    if not englishName then
+        return
+    end
+
+    local first = field.elements[1]
+    local label = field.label
+    local inset = 0
+
+    if first and first == field.checkbox and first:is("checkbox") then
+        -- Keep the checkbox and caption in the same clickable row.
+        label = first.label
+        inset = label.realX
+
+    elseif not label or first ~= label or not label:is("label") then
+        return
+    end
+
+    englishName = label._englishCaption or englishName
+    local text = label.text
+
+    if type(text) ~= "string" or text:lower() == englishName:lower() then
+        return
+    end
+
+    local primaryFont = label.style.font
+    -- LÖVE point sizes and rendered line heights use different font metrics.
+    local targetHeight = math.max(7, math.floor(primaryFont:getHeight() * 0.62 + 0.5))
+    local referenceHeight = fonts.getScreenFont(12):getHeight()
+    local size = math.floor(targetHeight * 12 / referenceHeight + 0.5)
+    local font = fonts.getScreenFont(size)
+
+    if font:getHeight() > targetHeight then
+        font = fonts.getScreenFont(size - 1)
+    end
+
+    local scale = configs.ui.theme.uiScale or 1
+    local preferredWidth = math.min(124 * math.max(scale, 0.65), love.graphics.getWidth() / columnCount)
+    local wrapWidth = math.max(primaryFont:getWidth(text), math.floor(preferredWidth))
+    local color = label.style.color
+    local secondary = uiElements.label("", font):with({interactive = 0, x = inset})
+    secondary.style.color = {color[1], color[2], color[3], (color[4] or 1) * 0.50}
+    secondary.text = wrapEnglishPropertyName(font, englishName, wrapWidth)
+
+    return uiElements.column({first, secondary}):with({style = {padding = 0, spacing = 0}})
+end
+
 -- TODO - Force new row somehow support thanks
 function forms.getFormFieldsGrid(formFields, options)
     local columnCount = options.columns or 4
     local elements = {}
     local column = 1
     local rows = 0
+    local labelStacks = {}
+    local centeredRows = {}
+
+    for _, field in ipairs(formFields) do
+        if not field._hidden then
+            labelStacks[field] = getPropertyLabelStack(field, columnCount)
+        end
+    end
 
     -- Paired layout: the label column width is the width of the longest label that actually lands
     -- in that column, so short label columns do not inherit the width of some long label from a
@@ -160,10 +260,14 @@ function forms.getFormFieldsGrid(formFields, options)
 
                 local label = field.label
                 local font = label and label.style and label.style.font
+                local stack = labelStacks[field]
 
-                if font then
+                if stack and label then
+                    stack:layoutLazy()
+                    columnLabelWidth[probeColumn] = math.max(columnLabelWidth[probeColumn] or 0, stack.width + 4)
+
+                elseif font then
                     local width = math.ceil(font:getWidth(label.text or "")) + 4
-
                     columnLabelWidth[probeColumn] = math.max(columnLabelWidth[probeColumn] or 0, width)
                 end
 
@@ -175,9 +279,10 @@ function forms.getFormFieldsGrid(formFields, options)
     for _, field in ipairs(formFields) do
         local fieldWidth = field.width or 1
         local fieldElements = field.elements
+        local stack = labelStacks[field]
 
         if options.pairFieldElements and not field._hidden then
-            local label = field.label
+            local label = field.label and (stack or field.label)
 
             if label then
                 -- width is the manual size used by calcSize, forceWidth alone gets recomputed
@@ -216,19 +321,28 @@ function forms.getFormFieldsGrid(formFields, options)
                 rows += 1
             end
 
-            for _, element in ipairs(fieldElements) do
-                table.insert(elements, element)
+            if stack then
+                centeredRows[rows + 1] = true
+            end
+
+            for index, element in ipairs(fieldElements) do
+                table.insert(elements, index == 1 and stack or element)
 
                 column += 1
             end
         end
     end
 
-    return gridElement.getGrid(elements, columnCount, {
+    local grid = gridElement.getGrid(elements, columnCount, {
         columnSpacing = options.gridColumnSpacing,
         rowSpacing = options.gridRowSpacing,
-        outerPadding = options.gridOuterPadding
+        outerPadding = options.gridOuterPadding,
+        centeredRows = centeredRows
     })
+
+    grid._hasEnglishPropertyNames = next(centeredRows) ~= nil
+
+    return grid
 end
 
 function forms.getFormBodyGroups(data, options)
@@ -276,6 +390,7 @@ function forms.getFormBodyGroups(data, options)
 
         bodyColumn:addChild(grid)
         table.insert(grids, grid)
+        bodyColumn._hasEnglishPropertyNames = bodyColumn._hasEnglishPropertyNames or grid._hasEnglishPropertyNames
 
         -- Move padding up a notch, makes our line separators match the content properly
         bodyColumn.style.padding = grid.style.padding
@@ -503,6 +618,14 @@ function forms.getForm(buttons, data, options)
         buttonRow:with(uiUtils.bottombound):with(uiUtils.fillWidth)
         scrollableBody:hook({
             calcWidth = function(orig, element)
+                if body._hasEnglishPropertyNames then
+                    -- Keep the column layout and expose the existing horizontal scrollbar
+                    -- when the property grid is wider than the application window.
+                    local availableWidth = love.graphics.getWidth() - 2 * widgetUtils.defaultPadding
+
+                    return math.min(element.inner.width, math.max(1, availableWidth))
+                end
+
                 return element.inner.width
             end,
         }):with(uiUtils.fillHeight(true))

@@ -1,6 +1,6 @@
 local utils = require("utils")
-local layerHandlers = require("layer_handlers")
 local languageRegistry = require("language_registry")
+local configs = require("configs")
 
 local formUtils = {}
 
@@ -9,12 +9,66 @@ local globallyFilteredKeys = {
     _type = true
 }
 
-local function getLanguageKey(key, language, default)
-    if language[key]._exists then
-        return tostring(language[key])
+local function getLanguageValue(entry)
+    if type(entry) == "string" then
+        return entry
+    elseif type(entry) == "table" and entry._exists then
+        return tostring(entry)
+    end
+end
+
+local function getLanguageKey(key, language)
+    return getLanguageValue(language and language[key])
+end
+
+function formUtils.getEnglishLanguage()
+    local locale = languageRegistry.currentLanguageName or ""
+
+    if configs.editor.showEnglishPropertyNames and locale ~= "en" and not locale:match("^en[-_]") then
+        return languageRegistry.languages.en_gb or languageRegistry.languages.en
+    end
+end
+
+-- Resolve the same resource in English without calling a locale-dependent handler twice.
+local function getPropertyNameEntry(field, names, english)
+    if not english then
+        return getLanguageKey(field, names)
     end
 
-    return default
+    local entry = names and names[field]
+    local path = type(entry) == "table" and rawget(entry, "_path")
+
+    if path then
+        return getLanguageValue(utils.getPath(english, path))
+    end
+
+    -- A plain handler string has no locale-independent path. A registered name map does.
+    local namesPath = type(names) == "table" and rawget(names, "_path")
+
+    if namesPath then
+        return getLanguageKey(field, utils.getPath(english, namesPath))
+    end
+end
+
+local function getPropertyName(field, names, fallbackNames, english)
+    return getPropertyNameEntry(field, names, english)
+        or getPropertyNameEntry(field, fallbackNames, english)
+        or utils.humanizeVariableName(field)
+end
+
+function formUtils.setEnglishPropertyName(info, text)
+    info._englishPropertyName = text and {
+        text = text,
+        locale = languageRegistry.currentLanguageName
+    } or nil
+end
+
+function formUtils.getPreparedEnglishPropertyName(info)
+    local name = info and info._englishPropertyName
+
+    if name and name.locale == languageRegistry.currentLanguageName and formUtils.getEnglishLanguage() then
+        return name.text
+    end
 end
 
 local function getItemFieldOrder(handler, ...)
@@ -83,6 +137,15 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
     local fallbackTooltips = utils.getPath(fallbackLanguage, tooltipPath)
     local fallbackNames = utils.getPath(fallbackLanguage, namePath)
 
+    local english = formUtils.getEnglishLanguage()
+
+    local function setPropertyLabel(field, info, displayName)
+        info.displayName = displayName
+        info.tooltipText = getLanguageKey(field, languageTooltips) or getLanguageKey(field, fallbackTooltips)
+
+        formUtils.setEnglishPropertyName(info, english and getPropertyName(field, languageNames, fallbackNames, english))
+    end
+
     local fieldOrder = {}
 
     for _, field in ipairs(fieldOrderOriginal) do
@@ -91,18 +154,14 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
         local filtered = globallyFilteredKeys[field] or fieldIgnored[field]
 
         if not filtered and (value ~= nil or fieldInfo) then
-            local humanizedName = utils.humanizeVariableName(field)
-            local displayName = getLanguageKey(field, languageNames, getLanguageKey(field, fallbackNames, humanizedName))
-            local tooltip = getLanguageKey(field, languageTooltips, getLanguageKey(field, fallbackTooltips))
-
+            local displayName = getPropertyName(field, languageNames, fallbackNames)
             if not fieldInformation[field] then
                 fieldInformation[field] = {}
             end
 
             fieldsAdded[field] = true
             dummyData[field] = utils.deepcopy(value)
-            fieldInformation[field].displayName = displayName
-            fieldInformation[field].tooltipText = tooltip
+            setPropertyLabel(field, fieldInformation[field], displayName)
 
             table.insert(fieldOrder, field)
         end
@@ -115,8 +174,7 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
 
     for field, value in pairs(data) do
         if not globallyFilteredKeys[field] and not fieldIgnored[field] and not fieldsAdded[field] then
-            local humanizedName = utils.humanizeVariableName(field)
-            local displayName = getLanguageKey(field, languageNames, getLanguageKey(field, fallbackNames, humanizedName))
+            local displayName = getPropertyName(field, languageNames, fallbackNames)
 
             fieldsAdded[field] = true
 
@@ -128,8 +186,7 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
     for field, info in pairs(fieldInformation) do
         if info.options and not globallyFilteredKeys[field] and not fieldIgnored[field] and not fieldsAdded[field] then
             local value = data[field]
-            local humanizedName = utils.humanizeVariableName(field)
-            local displayName = getLanguageKey(field, languageNames, getLanguageKey(field, fallbackNames, humanizedName))
+            local displayName = getPropertyName(field, languageNames, fallbackNames)
 
             table.insert(missingFields, {field, value, displayName})
         end
@@ -145,8 +202,6 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
     -- Add all missing fields
     for _, missing in pairs(missingFields) do
         local field, value, displayName = unpack(missing)
-        local tooltip = getLanguageKey(field, languageTooltips, getLanguageKey(field, fallbackTooltips))
-
         if addMissingToFieldOrder then
             table.insert(fieldOrder, field)
         end
@@ -156,8 +211,7 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
         end
 
         dummyData[field] = utils.deepcopy(value)
-        fieldInformation[field].displayName = displayName
-        fieldInformation[field].tooltipText = tooltip
+        setPropertyLabel(field, fieldInformation[field], displayName)
     end
 
     return dummyData, fieldInformation, fieldOrder

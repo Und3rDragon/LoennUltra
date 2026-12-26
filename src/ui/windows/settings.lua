@@ -76,6 +76,7 @@ local defaultTabForms = {
                     "ui.theme.uiScale",
                     "spacer",
                     "ui.lists.shrinkToFit",
+                    "editor.showEnglishPropertyNames",
                 }
             },
             {
