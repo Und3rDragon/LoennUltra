@@ -237,6 +237,7 @@ function contextWindow.createContextMenu(selections, bestSelection, room, positi
 
     local windowTitle = getWindowTitle(language, selections, bestSelection)
     local selectionForm, formFields = form.getForm(buttons, dummyData, {
+        copyPropertyNames = true,
         fields = fieldInformation,
         fieldOrder = fieldOrder,
         fieldMetadata = {
@@ -246,6 +247,10 @@ function contextWindow.createContextMenu(selections, bestSelection, room, positi
     })
 
     local window = uiElements.window(windowTitle, selectionForm)
+    if bestSelection.layer == "entities" or bestSelection.layer == "triggers" then
+        form.bindIdentifierCopy(window.titlebar, bestSelection.item._name)
+    end
+
     local windowCloseCallback = windowPersister.getWindowCloseCallback(windowPersisterName)
 
     windowState.window = window

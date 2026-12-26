@@ -373,6 +373,7 @@ function metadataWindow.editMetadata(side)
     }
 
     local metadataForm, formFields = form.getForm(buttons, formData, {
+        copyPropertyNames = true,
         fields = fieldInformation,
         groups = fieldGroups,
         ignoreUnordered = true

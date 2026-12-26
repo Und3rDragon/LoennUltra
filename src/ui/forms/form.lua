@@ -14,7 +14,55 @@ local gridElement = require("ui.widgets.grid")
 local separatorElement = require("ui.widgets.separator")
 local widgetUtils = require("ui.widgets.utils")
 
+local languageRegistry = require("language_registry")
+local notifications = require("ui.notification")
+
 local forms = {}
+
+-- Keep the titlebar and checkbox as the mouse targets for dragging and toggling.
+function forms.bindIdentifierCopy(target, identifier)
+    local label = target.label or target
+    if target == label then
+        label.interactive = 1
+    end
+
+    target:hook({
+        onClick = function(orig, self, x, y, button)
+            if button == 2 and label:contains(x, y) then
+                love.system.setClipboardText(identifier)
+                local message = languageRegistry.getLanguage().ui.notifications.identifierCopied
+                notifications.notify(string.format(tostring(message), identifier), 1)
+                return true
+            end
+
+            return orig(self, x, y, button)
+        end
+    })
+end
+
+local function bindPropertyCopy(field, cell)
+    local first = field.elements[1]
+    -- Styleground groups expose their editor-only _name in the form.
+    if not first or type(field.name) ~= "string" or field.name == "_name" then
+        return
+    end
+
+    local isLabel = first == field.label and first:is("label")
+    local isCheckbox = first == field.checkbox and first:is("checkbox")
+    if not (isLabel or isCheckbox) then
+        return
+    end
+
+    forms.bindIdentifierCopy(first, field.name)
+
+    -- Bilingual forms wrap the primary control and English caption in a column.
+    if cell ~= first and cell:is("column") and cell.children[1] == first then
+        local caption = cell.children[2]
+        if caption and caption:is("label") then
+            forms.bindIdentifierCopy(caption, field.name)
+        end
+    end
+end
 
 forms.changeMark = "• "
 
@@ -329,6 +377,10 @@ function forms.getFormFieldsGrid(formFields, options)
                 table.insert(elements, index == 1 and stack or element)
 
                 column += 1
+            end
+
+            if options.copyPropertyNames then
+                bindPropertyCopy(field, elements[#elements - #fieldElements + 1])
             end
         end
     end

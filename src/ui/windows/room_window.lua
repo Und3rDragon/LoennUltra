@@ -430,6 +430,7 @@ function roomWindow.createRoomWindow(room, editing)
     }
 
     local roomForm, formFields = form.getForm(buttons, room, {
+        copyPropertyNames = true,
         fields = fieldInformation,
         fieldOrder = defaultFieldOrder,
         ignoreUnordered = true

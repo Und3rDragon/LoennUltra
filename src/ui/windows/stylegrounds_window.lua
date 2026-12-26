@@ -228,6 +228,7 @@ local function getOptions(style)
     }
     local dummyData, fieldInformation, fieldOrder = formUtils.prepareFormData(handler, style, prepareOptions, {style})
     local options = {
+        copyPropertyNames = true,
         fields = fieldInformation,
         fieldOrder = fieldOrder
     }
