@@ -356,6 +356,7 @@ function script.open()
     scriptsPanel.open(panelScript, nil, function(values)
         return createTemplate(values)
     end, {
+        keepOpenOnRun = true,
         runButtonText = "Create",
         extraButtons = {
             {

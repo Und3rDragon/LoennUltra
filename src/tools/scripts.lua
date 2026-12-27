@@ -206,7 +206,9 @@ local function useScript(script, context)
     if script.fieldOrder and #script.fieldOrder > 0 then
         scriptsPanel.open(script, context, function(args)
             return safeExecScript(script, args, context)
-        end)
+        end, {
+            keepOpenOnRun = true
+        })
 
     else
         safeExecScript(script, {}, context)

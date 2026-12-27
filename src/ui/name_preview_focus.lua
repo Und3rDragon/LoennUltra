@@ -51,6 +51,11 @@ function focus.onFocus(formField)
     end
 end
 
+-- Records the field without switching tools, so Preview -> Name only opens when the user picks it.
+function focus.rememberField(formField)
+    focusedFormField = formField
+end
+
 function focus.onBlur(formField)
     if focusedFormField == formField then
         focusedFormField = nil
@@ -62,9 +67,17 @@ function focus.replaceFocusedField(name)
         return false
     end
 
-    focusedFormField:setValue(name)
-
     local field = focusedFormField.field
+
+    -- The panel may have been closed after the field was remembered. Drop the stale target
+    -- instead of writing into a form that is no longer on screen.
+    if field and not field.alive then
+        focusedFormField = nil
+
+        return false
+    end
+
+    focusedFormField:setValue(name)
 
     if field then
         field.index = utf8.len(name) or #name

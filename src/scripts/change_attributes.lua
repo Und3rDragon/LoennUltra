@@ -31,8 +31,8 @@ script.defaultData = {
 }
 
 script.fieldInformation = {
-    type = {editable = true, onFocus = namePreviewFocus.onFocus, onBlur = namePreviewFocus.onBlur},
-    replaceWith = {editable = true, onFocus = namePreviewFocus.onFocus, onBlur = namePreviewFocus.onBlur}
+    type = {editable = true, onFocus = namePreviewFocus.rememberField},
+    replaceWith = {editable = true, onFocus = namePreviewFocus.rememberField}
 }
 
 script.tooltips = {
@@ -300,7 +300,9 @@ function script.prerun(args)
             if scriptsTool and scriptsTool.executeScript then
                 scriptsTool.executeScript(applyScript, applyArgs)
             end
-        end)
+        end, {
+            keepOpenOnRun = true
+        })
 
         return nil
     end

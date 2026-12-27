@@ -422,7 +422,9 @@ function registry.scriptsTool.useScript(scriptOrName, contextTable)
 
         scriptsPanel.open(script, context, function(args)
             return tool.executeScript(script, args, context)
-        end)
+        end, {
+            keepOpenOnRun = true
+        })
     else
         tool.executeScript(script, {}, context)
     end

@@ -200,6 +200,7 @@ function script.open()
     scriptsPanel.open(panelScript, nil, function(values)
         return exportMod(modFolder, modName, utils.trim(values.version or ""))
     end, {
+        keepOpenOnRun = true,
         extraButtons = {
             {
                 text = "Close Window",

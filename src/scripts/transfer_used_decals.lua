@@ -489,6 +489,7 @@ function script.open()
 
         return transfer(modFolder, modName, transferPath)
     end, {
+        keepOpenOnRun = true,
         extraButtons = {
             {
                 text = "Close Window",
