@@ -335,6 +335,7 @@ ui.notifications.tilesetDefaultsNothingRemoved=All tilesets are used, nothing wa
 ui.notifications.previewPathCopied=Copied path: %s
 ui.notifications.previewCopyInvalidMod=The current Mod structure is not valid, so the path was copied directly: %s
 ui.notifications.previewCopyDone=Copied %d files to '%s'.
+ui.notifications.identifierCopied=Copied %s
 ui.notifications.namePreviewCopied=Name copied to the clipboard.
 ui.script_window.run_script=Run Scripts
 ui.script_window.needs_room=This script runs on a room: click a room or select one first.
