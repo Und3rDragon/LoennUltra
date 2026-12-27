@@ -237,8 +237,82 @@ function decals.moveSelection(room, layer, selection, x, y)
     return true
 end
 
-function decals.resizeSelection(room, layer, selection, offsetX, offsetY, directionX, directionY)
+function decals.canResize(room, layer, decal)
+    local sprite = atlases.gameplay[decal.texture]
+
+    if not sprite then
+        return false, false
+    end
+
+    return true, true
+end
+
+-- Continuous scale change used by mouse drag, anchored at the opposite edge
+local function dragResizeSelection(room, layer, selection, offsetX, offsetY, directionX, directionY)
     local decal = selection.item
+    local sprite = atlases.gameplay[decal.texture]
+    local textureWidth = sprite and sprite.width
+    local textureHeight = sprite and sprite.height
+
+    if not textureWidth or textureWidth <= 0 or textureHeight <= 0 then
+        return false
+    end
+
+    local rotation = ((decal.rotation or 0) % 360 + 360) % 360
+    local swappedAxes = math.abs(rotation - 90) < 0.001 or math.abs(rotation - 270) < 0.001
+
+    local oldScaleX = decal.scaleX or 1
+    local oldScaleY = decal.scaleY or 1
+    local signX = oldScaleX < 0 and -1 or 1
+    local signY = oldScaleY < 0 and -1 or 1
+    local absX = math.abs(oldScaleX)
+    local absY = math.abs(oldScaleY)
+    local madeChanges = false
+
+    local function applyScale(offset, direction, absScale, sign, textureSize, scaleAxis, moveAxis)
+        if offset == 0 or absScale <= 0 then
+            return false
+        end
+
+        local newAbsScale = absScale + offset / textureSize
+
+        if newAbsScale < 0.01 or newAbsScale > 16 then
+            return false
+        end
+
+        decal["scale" .. scaleAxis] = newAbsScale * sign
+
+        if moveAxis == "X" then
+            decal.x += offset * 0.5 * direction
+        else
+            decal.y += offset * 0.5 * direction
+        end
+
+        return true
+    end
+
+    if swappedAxes then
+        madeChanges = applyScale(offsetX, directionX, absY, signY, textureHeight, "Y", "X") or madeChanges
+        madeChanges = applyScale(offsetY, directionY, absX, signX, textureWidth, "X", "Y") or madeChanges
+
+    else
+        madeChanges = applyScale(offsetX, directionX, absX, signX, textureWidth, "X", "X") or madeChanges
+        madeChanges = applyScale(offsetY, directionY, absY, signY, textureHeight, "Y", "Y") or madeChanges
+    end
+
+    if madeChanges then
+        updateSelection(selection, room, decal, layer)
+    end
+
+    return madeChanges
+end
+
+function decals.resizeSelection(room, layer, selection, offsetX, offsetY, directionX, directionY, mode)
+    local decal = selection.item
+
+    if mode == "drag" then
+        return dragResizeSelection(room, layer, selection, offsetX, offsetY, directionX, directionY)
+    end
 
     local absX = math.abs(decal.scaleX)
     local absY = math.abs(decal.scaleY)

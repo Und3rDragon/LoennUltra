@@ -26,10 +26,24 @@ local function callHandlerFunction(func, room, layer, item, ...)
 end
 
 function selectionItemUtils.canResize(room, layer, target)
-    local handler = layerHandlers.getHandler(layer)
+    local correctLayer = target.layer or layer
+
+    if type(correctLayer) == "table" then
+        local resizeHorizontal, resizeVertical = false, false
+
+        for _, l in ipairs(correctLayer) do
+            local horizontal, vertical = selectionItemUtils.canResize(room, l, target)
+            resizeHorizontal = resizeHorizontal or horizontal
+            resizeVertical = resizeVertical or vertical
+        end
+
+        return resizeHorizontal, resizeVertical
+    end
+
+    local handler = layerHandlers.getHandler(correctLayer)
 
     if room and handler and handler.canResize then
-        return handler.canResize(room, layer, target.item or target)
+        return handler.canResize(room, correctLayer, target.item or target)
     end
 
     return false, false
@@ -47,8 +61,8 @@ function selectionItemUtils.moveSelection(room, layer, item, offsetX, offsetY)
     return callHandlerFunction("moveSelection", room, layer, item, offsetX, offsetY)
 end
 
-function selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY)
-    return callHandlerFunction("resizeSelection", room, layer, item, offsetX, offsetY, directionX, directionY)
+function selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY, mode)
+    return callHandlerFunction("resizeSelection", room, layer, item, offsetX, offsetY, directionX, directionY, mode)
 end
 
 function selectionItemUtils.rotateSelection(room, layer, item, direction)

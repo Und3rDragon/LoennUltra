@@ -551,12 +551,12 @@ local function getMoveCallback(room, layer, targets, offsetX, offsetY, redrawInC
     end
 end
 
-local function getResizeCallback(room, layer, targets, offsetX, offsetY, directionX, directionY, redrawInCallback)
+local function getResizeCallback(room, layer, targets, offsetX, offsetY, directionX, directionY, redrawInCallback, mouseDrag)
     return function()
         local redraw = false
 
         for _, item in ipairs(targets) do
-            local resized = selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY)
+            local resized = selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY, mouseDrag and "drag" or nil)
 
             if resized then
                 redraw = true
@@ -652,9 +652,9 @@ local function moveItems(room, layer, targets, offsetX, offsetY, callForward)
     return snapshot, redraw
 end
 
-local function resizeItems(room, layer, targets, offsetX, offsetY, directionX, directionY, callForward)
-    local forward = getResizeCallback(room, layer, targets, offsetX, offsetY, directionX, directionY)
-    local backward = getResizeCallback(room, layer, targets, -offsetX, -offsetY, directionX, directionY, true)
+local function resizeItems(room, layer, targets, offsetX, offsetY, directionX, directionY, callForward, mouseDrag)
+    local forward = getResizeCallback(room, layer, targets, offsetX, offsetY, directionX, directionY, false, mouseDrag)
+    local backward = getResizeCallback(room, layer, targets, -offsetX, -offsetY, directionX, directionY, true, mouseDrag)
     local snapshot, redraw = snapshotUtils.roomLayerRevertableSnapshot(forward, backward, room, layer, "Selection resized", callForward)
 
     return snapshot, redraw
@@ -1366,7 +1366,7 @@ local function resizeFinished(x, y)
         local offsetX, offsetY = deltaX * directionX, deltaY * directionY
 
         -- Don't call forward function, we have already resized the items
-        local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, offsetX, offsetY, directionX, directionY, false)
+        local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, offsetX, offsetY, directionX, directionY, false, true)
 
         if snapshot then
             history.addSnapshot(snapshot)
@@ -1557,7 +1557,7 @@ local function mouseMovedResize(cursorX, cursorY)
             resizeLastOffsetX = width
             resizeLastOffsetY = height
 
-            local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, deltaX * directionX, deltaY * directionY, directionX, directionY)
+            local snapshot, redraw = resizeItems(room, tool.layer, selectionTargets, deltaX * directionX, deltaY * directionY, directionX, directionY, true, true)
 
             if redraw then
                 selectionUtils.redrawTargetLayers(room, selectionTargets)
