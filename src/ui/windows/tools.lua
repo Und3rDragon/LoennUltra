@@ -4546,7 +4546,7 @@ local function toolMaterialChangedCallback(self, tool, layer, material)
     end
 end
 
-local function getLayerItemName(language, layer, subLayer, noIndent, forceSubLayer)
+local function getLayerItemName(language, layer, subLayer, forceSubLayer)
     local layersNames = language.layers.name
     local displayName = getLanguageOrDefault(layersNames[layer], layer)
     local defaultSubLayer = not subLayer or subLayer == -1
@@ -4562,11 +4562,7 @@ local function getLayerItemName(language, layer, subLayer, noIndent, forceSubLay
         layerDisplayName = string.format("%s %s", displayName, subLayer + 1)
     end
 
-    if noIndent then
-        return layerDisplayName
-    end
-
-    return string.format("  %s", layerDisplayName)
+    return layerDisplayName
 end
 
 local function getLayerItems(toolName)
@@ -4596,7 +4592,7 @@ local function getLayerItems(toolName)
             icon = "blank"
         end
 
-        -- Layer with -1 means all layers
+        -- The base row covers all groups within this layer.
         local baseLayerItem = {
             text = getLayerItemName(language, layer),
             data = subLayers.formatLayerName(layer, -1),
@@ -4627,6 +4623,7 @@ local function getLayerItems(toolName)
                         tooltipText = tooltipText,
                         baseLayer = layer,
                         subLayer = subLayer,
+                        indented = #subLayerNames > 1,
                         icon = subLayerVisible and "visible" or "hidden",
                         iconClicked = layerItemToggleVisibilityHandler,
                     }
@@ -4661,7 +4658,7 @@ local function deleteSubLayerInfo(layer, subLayer)
         if layerCount == 0 or layerCount == 1 then
             local language = languageRegistry.getLanguage()
             local existingLayerIndex = next(layerInfo)
-            local layerName = getLayerItemName(language, layer, existingLayerIndex, true, true)
+            local layerName = getLayerItemName(language, layer, existingLayerIndex, true)
 
             notifications.notify(
                 string.format(tostring(language.ui.tools_window.remove_last_sub_layer), layerName),
@@ -4705,7 +4702,7 @@ local function addSubLayerInfo(layer, subLayer)
     if shouldNotifyUser then
         local language = languageRegistry.getLanguage()
         local existingLayerIndex = next(layerInfo)
-        local layerName = getLayerItemName(language, layer, existingLayerIndex, true, true)
+        local layerName = getLayerItemName(language, layer, existingLayerIndex, true)
 
         notifications.notify(
             string.format(tostring(language.ui.tools_window.add_first_sub_layer), layerName),
@@ -4738,7 +4735,7 @@ local function layerListInlineRename(layer, subLayer, layerListItem)
     local icon = layerListItem.children[1]
 
     local language = languageRegistry.getLanguage()
-    local initialText = getLayerItemName(language, layer, subLayer, true)
+    local initialText = getLayerItemName(language, layer, subLayer)
 
     local function layout()
         layerListItem:layout()
@@ -4756,10 +4753,11 @@ local function layerListInlineRename(layer, subLayer, layerListItem)
     end
 
     -- Fill width doesn't work, do some rough calculations
-    local fieldWidth = layerListItem.width - icon.width - layerListItem.style.spacing * 3
+    local fieldWidth = layerListItem.width - icon.width - layerListItem.style.spacing * 3 - layerListItem.layerIndent
     local field = uiElements.field(initialText, function(_, text)
-        oldLabel.text = getLayerItemName(language, layer, subLayer)
         subLayers.setLayerName(layer, subLayer, text)
+        oldLabel.text = layerListItem.itemData.indented
+            and getLayerItemName(language, layer, subLayer) or getLayerItemName(language, layer)
     end):with({
         style = {
             padding = 0,
@@ -4793,6 +4791,7 @@ local function layerContextMenuClickHandler(layer, subLayer, layerListItem)
     return function(element, action)
         local updateList = false
         local listTarget
+        local preventCallback
 
         if action == "add" then
             local newSubLayer = addSubLayerInfo(layer, subLayer)
@@ -4803,10 +4802,22 @@ local function layerContextMenuClickHandler(layer, subLayer, layerListItem)
             end
 
         elseif action == "delete" then
-            deleteSubLayer(layer, subLayer)
+            local deletedWithSnapshot = deleteSubLayer(layer, subLayer)
             deleteSubLayerInfo(layer, subLayer)
 
             listTarget = layer
+            local remainingGroups = toolWindow.subLayers[layer]
+
+            if toolHandler.currentToolName == "selection" and remainingGroups
+                and utils.countKeys(remainingGroups) == 1 then
+                if not deletedWithSnapshot then
+                    toolHandler.setLayer(layer, -1)
+                end
+
+                listTarget = subLayers.formatLayerName(layer, next(remainingGroups))
+                preventCallback = true
+            end
+
             updateList = true
 
         elseif action == "rename" then
@@ -4814,7 +4825,7 @@ local function layerContextMenuClickHandler(layer, subLayer, layerListItem)
         end
 
         if updateList then
-            toolWindow.layerList:updateItems(getLayerItems(), listTarget)
+            toolWindow.layerList:updateItems(getLayerItems(), listTarget, nil, preventCallback)
         end
 
         element.parent.parent:removeSelf()
@@ -4864,6 +4875,12 @@ local function layerContextMenu(listItem)
     return content
 end
 
+local function layerEyeContains(element, x, y)
+    local icon = element.children[1]
+
+    return not layersWithBlankIcon[element.baseLayer] and #element.children > 1 and icon:contains(x, y)
+end
+
 local function layerDataToElement(list, data, element)
     if not element then
         element = uiElements.listItem()
@@ -4879,6 +4896,7 @@ local function layerDataToElement(list, data, element)
         element.itemData = data
         element.baseLayer = data.baseLayer
         element.subLayer = data.subLayer
+        element.layerIndent = data.indented and element.label.style.font:getWidth("  ") or 0
         element.keepInputFocus = toolHandler.currentToolName == "preview"
     end
 
@@ -4888,9 +4906,29 @@ local function layerDataToElement(list, data, element)
         element._selectionLayerHook = true
 
         element:hook({
+            layoutChildren = function(orig, self)
+                orig(self)
+
+                -- Shift the contents within the existing full-width row.
+                for _, child in ipairs(self.children) do
+                    child.realX = child.realX + self.layerIndent
+                end
+            end,
+
+            layoutLateChildren = function(orig, self)
+                orig(self)
+
+                -- List icons are positioned by uiUtils.at during late layout.
+                if self.layerIndent > 0 and #self.children > 1 then
+                    self.children[1].realX = self.style.padding + self.layerIndent
+                end
+            end,
+
             onPress = function(orig, self, x, y, button, dragging, presses)
+                self.layerEyePressed = button == 1 and layerEyeContains(self, x, y)
+
                 if button == 1 and self.itemData and toolHandler.currentToolName == "selection"
-                    and not keyboardHelper.modifierHeld("ctrl") then
+                    and not keyboardHelper.modifierHeld("ctrl") and not self.layerEyePressed then
                     local selectionTool = toolHandler.tools.selection
                     local layer = self.itemData.baseLayer
 
@@ -4906,6 +4944,11 @@ local function layerDataToElement(list, data, element)
             end,
 
             onClick = function(orig, self, x, y, button)
+                -- The eye can rebuild the row on press, so use the original hit on click.
+                if button == 1 and toolHandler.currentToolName == "selection" and self.layerEyePressed then
+                    return
+                end
+
                 if button == 1 and self.itemData and toolHandler.currentToolName == "selection"
                     and keyboardHelper.modifierHeld("ctrl") then
                     local selectionTool = toolHandler.tools.selection
@@ -5762,14 +5805,12 @@ function toolWindow.getWindow()
             local selectionTool = toolHandler.tools.selection
 
             if selectionTool and selectionTool.isLayerSelected then
-                local baseLayer = element.itemData.baseLayer
-                local subLayer = element.itemData.subLayer
+                local data = element.itemData
+                local activeSubLayer = selectionTool.subLayer or -1
 
-                if subLayer == nil or subLayer == -1 then
-                    return selectionTool.isLayerSelected(baseLayer)
-                end
-
-                return selectionTool.isLayerSelected(baseLayer) and selectionTool.subLayer == subLayer
+                -- A layer with one group uses that group's row for the base layer as well.
+                return selectionTool.isLayerSelected(data.baseLayer)
+                    and (activeSubLayer == data.subLayer or (activeSubLayer == -1 and not data.indented))
             end
         end
 

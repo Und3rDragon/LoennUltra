@@ -401,14 +401,15 @@ function triggerText.getOffset(trigger, room)
 end
 
 -- A click can arrive after a mutation but before the next batch rebuild.
-function triggerText.findTriggerAt(room, x, y)
+function triggerText.findTriggerAt(room, x, y, filter)
     if not room.triggers then
         return nil
     end
 
     triggerText.updateRoom(room, room.triggers)
     for trigger, rect in pairs(roomLayouts[room].byTrigger) do
-        if x >= rect.x and x < rect.x + rect.width and y >= rect.y and y < rect.y + rect.height then
+        if x >= rect.x and x < rect.x + rect.width and y >= rect.y and y < rect.y + rect.height
+            and (not filter or filter(trigger)) then
             return trigger
         end
     end

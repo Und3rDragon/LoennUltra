@@ -205,11 +205,14 @@ function tool.selectSingleLayer(layer, subLayer)
 end
 
 -- The first time the selection tool is opened in a session, make sure the tool state and the
--- visible "All" row agree. Later switches keep the user's chosen layer(s).
+-- visible "All" row agree. Later switches keep the user's chosen layer(s) if still available.
 local hasSelectedOnce = false
 
 function tool.selected()
-    if not hasSelectedOnce then
+    local groups = state.subLayers and state.subLayers[tool.layer]
+    local missingGroup = tool.subLayer and tool.subLayer ~= -1 and not (groups and groups[tool.subLayer])
+
+    if not hasSelectedOnce or missingGroup then
         hasSelectedOnce = true
         tool.setLayer("allLayers", -1)
     end
@@ -269,7 +272,11 @@ local function selectionChanged(x, y, width, height, fromClick)
         local onTriggers = tool.isLayerSelected("allLayers") or tool.isLayerSelected("triggers")
 
         if onTriggers then
-            local trigger = require("trigger_text").findTriggerAt(room, x, y)
+            local triggers = layerHandlers.getHandler("triggers")
+            local trigger = require("trigger_text").findTriggerAt(room, x, y, function(item)
+                return subLayers.getShouldLayerRender("triggers", item._editorLayer or 0)
+                    and triggers.selectionFilterPredicate(room, "triggers", tool.subLayer, item)
+            end)
 
             if trigger then
                 local rects = {}
