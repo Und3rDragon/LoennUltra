@@ -1,0 +1,11 @@
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.duration=文字应在多少秒后移除。\n设为 0 则永久保留。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.fillColor=显示文字的颜色。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.isLeft=文字应显示在左侧还是右侧。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.message=要显示的消息。使用反斜杠 n 换行。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.onlyOnce=文字是否只显示一次，直到玩家死亡或换房间。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.scale=显示文字的大小。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.textID=文本显示的 ID。应唯一。使用相同 ID 可替换另一条。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.useRawDeltaTime=启用后，文字动画将忽略当前游戏速度。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.description.yPosition=文字的 Y 位置。1080 为屏幕底部。
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.name.isLeft=在左侧
+triggers.DisplayMessageCommand/TextDisplayTrigger.attributes.name.message=消息

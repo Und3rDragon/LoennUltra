@@ -1,0 +1,2 @@
+triggers.PicoTrigger.attributes.name.kind=触发行为
+entities.PicoRefill.attributes.name.kind=恢复行为

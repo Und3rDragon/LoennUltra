@@ -1,0 +1,8 @@
+entities.VaceLXX/MouchSwitch.attributes.name.loss=损失
+entities.VaceLXX/MoveBlockReal.attributes.description.coyotesRemotely=这东西默认像核心方块那样破碎，但也不一定非得是默认……如果你敢的话
+entities.VaceLXX/MoveBlockReal.attributes.name.bounceAngle=反弹角度
+entities.VaceLXX/MoveBlockReal.attributes.name.coyotesRemotely=远程土狼
+entities.VaceLXX/MoveBlockReal.attributes.name.destroySpeed=破坏速度
+entities.VaceLXX/RootFloor.attributes.description.texture=相对于 "objects/"
+entities.VaceLXX/RootFloor.attributes.name.stickyness=黏性
+entities.VaceLXX/TecherBird.attributes.name.trail=拖尾

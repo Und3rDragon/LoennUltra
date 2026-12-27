@@ -1,0 +1,2 @@
+entities.Needle Helper/IWBTGNeedle.attributes.description.direction=针的朝向。
+entities.Needle Helper/IWBTGNeedle.attributes.description.directory=针使用的贴图。默认为 objects/NeedleHelper，路径相对于 Graphics/Atlases/Gameplay。

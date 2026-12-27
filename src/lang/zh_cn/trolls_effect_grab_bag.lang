@@ -1,0 +1,10 @@
+triggers.trolls_effect_grab_bag/emote.attributes.description.event=此效果触发时播放的音频事件。
+triggers.trolls_effect_grab_bag/emote.attributes.description.mode=决定效果播放的位置。\n* 玩家处：效果从玩家位置播放。\n* 节点处：效果从每个节点位置播放（需要节点）。\n* 屏幕上：效果在屏幕上播放，不受镜头位置影响。
+triggers.trolls_effect_grab_bag/emote.attributes.description.offset_x=效果的水平偏移位置。
+triggers.trolls_effect_grab_bag/emote.attributes.description.offset_y=效果的垂直偏移位置。
+triggers.trolls_effect_grab_bag/emote.attributes.description.once=此效果是否只播放一次。
+triggers.trolls_effect_grab_bag/emote.attributes.description.path=此表情图像的路径。
+triggers.trolls_effect_grab_bag/emote.attributes.description.rotation=表情的旋转角度（度）。
+triggers.trolls_effect_grab_bag/emote.attributes.description.scale_x=表情的水平缩放系数。
+triggers.trolls_effect_grab_bag/emote.attributes.description.scale_y=表情的垂直缩放系数。
+triggers.trolls_effect_grab_bag/roses.attributes.description.once=此效果是否只播放一次。

@@ -1,0 +1,2 @@
+entities.Pico8MapLoader/CustomPicoConsole.attributes.description.mapToLoad=包含地图的目录路径，相对于 Pico8Maps。\n例如，如果地图位于 Pico8Maps/yourname_foldername/tilemap.txt，请在此填写 "yourname_foldername"。
+entities.Pico8MapLoader/CustomPicoConsole.attributes.name.mapToLoad=要加载的地图

@@ -1,0 +1,5 @@
+entities.Celeste3DEngine/EngineEntity.attributes.name.audioPath=音频路径
+entities.Celeste3DEngine/EngineEntity.attributes.name.exportsPath=导出路径
+entities.Celeste3DEngine/EngineEntity.attributes.name.fontsPath=字体路径
+entities.Celeste3DEngine/EngineEntity.attributes.name.modelsPath=模型路径
+entities.Celeste3DEngine/EngineEntity.attributes.name.texturesPath=贴图路径

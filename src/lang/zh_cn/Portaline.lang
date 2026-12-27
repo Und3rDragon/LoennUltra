@@ -1,0 +1,12 @@
+entities.Portaline/EmancipationGrillHorizontal.attributes.description.obstructable=设为 true 时，屏障只要被任何实心物阻挡（例如红绿灯、Kevin 和节奏块）就会停用。设为 false 时，屏障始终激活。
+entities.Portaline/EmancipationGrillHorizontal.attributes.name.obstructable=可被阻挡？
+entities.Portaline/EmancipationGrillVertical.attributes.description.obstructable=设为 true 时，屏障只要被任何实心物阻挡（例如红绿灯、Kevin 和节奏块）就会停用。设为 false 时，屏障始终激活。
+entities.Portaline/EmancipationGrillVertical.attributes.name.obstructable=可被阻挡？
+entities.Portaline/PortalGunGiverHorizontal.attributes.description.enableGun=设为 true 时，屏障会变为绿色并在穿过时启用传送枪；设为 false 时，屏障会变为红色并禁用传送枪。
+entities.Portaline/PortalGunGiverHorizontal.attributes.description.obstructable=设为 true 时，屏障只要被任何实心物阻挡（例如红绿灯、Kevin 和节奏块）就会停用。设为 false 时，屏障始终激活。
+entities.Portaline/PortalGunGiverHorizontal.attributes.name.enableGun=给予枪？
+entities.Portaline/PortalGunGiverHorizontal.attributes.name.obstructable=可被阻挡？
+entities.Portaline/PortalGunGiverVertical.attributes.description.enableGun=设为 true 时，屏障会变为绿色并在穿过时启用传送枪；设为 false 时，屏障会变为红色并禁用传送枪。
+entities.Portaline/PortalGunGiverVertical.attributes.description.obstructable=设为 true 时，屏障只要被任何实心物阻挡（例如红绿灯、Kevin 和节奏块）就会停用。设为 false 时，屏障始终激活。
+entities.Portaline/PortalGunGiverVertical.attributes.name.enableGun=给予枪？
+entities.Portaline/PortalGunGiverVertical.attributes.name.obstructable=可被阻挡？

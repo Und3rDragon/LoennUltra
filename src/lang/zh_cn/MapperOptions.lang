@@ -1,0 +1,14 @@
+triggers.MapperOptions/ForceBoolOptionTrigger.attributes.description.newValue=要将选项设置成的值。
+triggers.MapperOptions/ForceBoolOptionTrigger.attributes.description.revertOnLeave=离开触发器时，是否还原用户先前设置的值。
+triggers.MapperOptions/ForceBoolOptionTrigger.attributes.description.toAffect=要影响的对象。填写 meta.yaml 的 Name 字段中的名称。
+triggers.MapperOptions/ForceBoolOptionTrigger.attributes.name.toAffect=影响对象
+triggers.MapperOptions/ForceCounterOptionTrigger.attributes.description.newValue=要将选项设置成的值。
+triggers.MapperOptions/ForceCounterOptionTrigger.attributes.description.revertOnLeave=离开触发器时，是否还原用户先前设置的值。
+triggers.MapperOptions/ForceCounterOptionTrigger.attributes.description.toAffect=要影响的对象。填写 meta.yaml 的 Name 字段中的名称。
+triggers.MapperOptions/ForceCounterOptionTrigger.attributes.name.toAffect=影响对象
+triggers.MapperOptions/ForceSliderOptionTrigger.attributes.description.newValue=要设置选项的数值，取决于 meta.yaml 中的顺序。从零开始索引。\n例如，若想强制列表中第三个选项开启，应在此填 2（零索引！）。
+triggers.MapperOptions/ForceSliderOptionTrigger.attributes.description.revertOnLeave=离开触发器时，是否还原用户先前设置的值。
+triggers.MapperOptions/ForceSliderOptionTrigger.attributes.description.toAffect=要影响的对象。填写 meta.yaml 的 Name 字段中的名称。
+triggers.MapperOptions/ForceSliderOptionTrigger.attributes.name.toAffect=影响对象
+triggers.MapperOptions/OptionZoneTrigger.attributes.description.toEnable=逗号分隔的要启用选项列表。使用 meta.yaml 中 Name 字段填写的内容。
+triggers.MapperOptions/OptionZoneTrigger.attributes.name.toEnable=要启用

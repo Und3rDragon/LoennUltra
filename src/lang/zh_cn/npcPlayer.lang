@@ -1,0 +1,5 @@
+entities.npcPlayer/npcPlayerSpawnPoint.attributes.name.npcId=NPC ID
+triggers.npcPlayer/activateNpcPlayer.attributes.name.npcId=NPC ID
+triggers.npcPlayer/activateNpcPlayer.attributes.name.playerOnly=仅玩家
+triggers.npcPlayer/activateNpcPlayer.attributes.name.tas=Tas
+triggers.npcPlayer/changeNpcPlayerRespawn.attributes.name.npcId=NPC ID

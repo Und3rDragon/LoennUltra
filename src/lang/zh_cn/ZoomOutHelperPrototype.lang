@@ -1,0 +1,4 @@
+entities.ZoomOutHelperPrototype/GlobalZoomController.attributes.name.initialCameraScale=初始镜头缩放
+entities.ZoomOutHelperPrototype/GlobalZoomController.placements.description.globalZoomController=为当前地图启用缩小视野。\n全局（即每张地图预计只有一个控制器）
+triggers.ZoomOutHelperPrototype/CameraScaleFadeTrigger.attributes.name.scaleFrom=起始缩放
+triggers.ZoomOutHelperPrototype/CameraScaleFadeTrigger.attributes.name.scaleTo=结束缩放

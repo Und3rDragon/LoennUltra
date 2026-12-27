@@ -1,0 +1,13 @@
+entities.SnowyAssortedItems/LinkedTriggerSpikesDown.attributes.description.flag=这些触发尖刺所属的组。flag 设为 true 时尖刺激活，设为 false 时停用。\n另外，正常激活尖刺会将 flag 设为 true。
+entities.SnowyAssortedItems/LinkedTriggerSpikesDown.attributes.description.persistent=死亡后 flag 是否保持设置。
+entities.SnowyAssortedItems/LinkedTriggerSpikesLeft.attributes.description.flag=这些触发尖刺所属的组。flag 设为 true 时尖刺激活，设为 false 时停用。\n另外，正常激活尖刺会将 flag 设为 true。
+entities.SnowyAssortedItems/LinkedTriggerSpikesLeft.attributes.description.persistent=死亡后 flag 是否保持设置。
+entities.SnowyAssortedItems/LinkedTriggerSpikesRight.attributes.description.flag=这些触发尖刺所属的组。flag 设为 true 时尖刺激活，设为 false 时停用。\n另外，正常激活尖刺会将 flag 设为 true。
+entities.SnowyAssortedItems/LinkedTriggerSpikesRight.attributes.description.persistent=死亡后 flag 是否保持设置。
+entities.SnowyAssortedItems/LinkedTriggerSpikesUp.attributes.description.flag=这些触发尖刺所属的组。flag 设为 true 时尖刺激活，设为 false 时停用。\n另外，正常激活尖刺会将 flag 设为 true。
+entities.SnowyAssortedItems/LinkedTriggerSpikesUp.attributes.description.persistent=死亡后 flag 是否保持设置。
+triggers.SnowyAssortedItems/CoreCassetteController.attributes.description.beatsRequired=核心模式切换前需要经过的节拍数（1 表示每拍切换）。
+triggers.SnowyAssortedItems/CoreCassetteController.attributes.name.beatsRequired=所需节拍
+triggers.SnowyAssortedItems/CoreDreamBlockController.attributes.name.activeMode=激活模式
+triggers.SnowyAssortedItems/CoreDreamBlockController.placements.description.activeMode=梦之方块应处于激活状态的核心模式。
+triggers.SnowyAssortedItems/FlipCoreModeTrigger.placements.description.oneUse=触发器是否只在首次进入时改变核心模式。

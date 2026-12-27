@@ -1,0 +1,16 @@
+entities.toehou/MiniNeedleDown.attributes.name.hitbox=判定框
+entities.toehou/MiniNeedleDown.attributes.name.isMini=迷你
+entities.toehou/MiniNeedleLeft.attributes.name.hitbox=判定框
+entities.toehou/MiniNeedleLeft.attributes.name.isMini=迷你
+entities.toehou/MiniNeedleRight.attributes.name.hitbox=判定框
+entities.toehou/MiniNeedleRight.attributes.name.isMini=迷你
+entities.toehou/MiniNeedleUp.attributes.name.hitbox=判定框
+entities.toehou/MiniNeedleUp.attributes.name.isMini=迷你
+entities.toehou/NeedleDown.attributes.name.hitbox=判定框
+entities.toehou/NeedleDown.attributes.name.isMini=迷你
+entities.toehou/NeedleLeft.attributes.name.hitbox=判定框
+entities.toehou/NeedleLeft.attributes.name.isMini=迷你
+entities.toehou/NeedleRight.attributes.name.hitbox=判定框
+entities.toehou/NeedleRight.attributes.name.isMini=迷你
+entities.toehou/NeedleUp.attributes.name.hitbox=判定框
+entities.toehou/NeedleUp.attributes.name.isMini=迷你

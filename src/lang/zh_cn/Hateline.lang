@@ -1,0 +1,15 @@
+triggers.Hateline/HatForceTrigger.attributes.description.hat=要设置的帽子。填写贴图 ID 中 hateline_ 之后的部分。
+triggers.Hateline/HatForceTrigger.attributes.description.hatX=帽子的 X 位置偏移，默认 0
+triggers.Hateline/HatForceTrigger.attributes.description.hatY=帽子的 Y 位置偏移，默认 -7
+triggers.Hateline/HatForceTrigger.attributes.name.hat=帽子
+triggers.Hateline/HatForceTrigger.attributes.name.hatX=帽子 X
+triggers.Hateline/HatForceTrigger.attributes.name.hatY=帽子 Y
+triggers.Hateline/HatOnFlagTrigger.attributes.description.flag=要检查的 flag。
+triggers.Hateline/HatOnFlagTrigger.attributes.description.hat=要设置的帽子。填写贴图 ID 中 hateline_ 之后的部分。
+triggers.Hateline/HatOnFlagTrigger.attributes.description.hatX=帽子的 X 位置偏移，默认 0
+triggers.Hateline/HatOnFlagTrigger.attributes.description.hatY=帽子的 Y 位置偏移，默认 -7
+triggers.Hateline/HatOnFlagTrigger.attributes.description.inverted=是否反转 flag 条件。
+triggers.Hateline/HatOnFlagTrigger.attributes.name.hat=帽子
+triggers.Hateline/HatOnFlagTrigger.attributes.name.hatX=帽子 X
+triggers.Hateline/HatOnFlagTrigger.attributes.name.hatY=帽子 Y
+triggers.Hateline/HatOnFlagTrigger.attributes.name.inverted=反转条件

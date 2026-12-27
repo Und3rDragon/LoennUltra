@@ -1,0 +1,11 @@
+entities.CNY2024Helper/EasingBlackhole.attributes.name.rotationSpeedA=旋转速度 A
+entities.CNY2024Helper/EasingBlackhole.attributes.name.rotationSpeedB=旋转速度 B
+entities.CNY2024Helper/EasingBlackhole.attributes.name.scaleA=缩放 A
+entities.CNY2024Helper/EasingBlackhole.attributes.name.scaleB=缩放 B
+entities.CNY2024Helper/IHPHKDialogEntity.attributes.name.randomPlay=随机播放
+entities.CNY2024Helper/IHPHKDialogEntity.attributes.name.spriteAnim=贴图动画
+entities.CNY2024Helper/IHPHKDialogEntity.attributes.name.spriteOutline=贴图轮廓
+entities.CNY2024Helper/IHPHKDialogEntity.attributes.name.spriteScaleX=贴图缩放 X
+entities.CNY2024Helper/IHPHKDialogEntity.attributes.name.spriteScaleY=贴图缩放 Y
+triggers.CNY2024Helper/HeartsideInhaleTrigger.attributes.name.k=K
+triggers.CNY2024Helper/HeartsideInhaleTrigger.attributes.name.minimumdis=Minimumdis

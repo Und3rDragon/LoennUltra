@@ -1,0 +1,6 @@
+triggers.scanlines/ScanlinesTrigger.attributes.name.blurIntensity=模糊强度
+triggers.scanlines/ScanlinesTrigger.attributes.name.chromaticAberrationIntensity=色差强度
+triggers.scanlines/ScanlinesTrigger.attributes.name.enableChromaticAberration=启用色差
+triggers.scanlines/ScanlinesTrigger.attributes.name.enableLateColorgrade=启用后置调色
+triggers.scanlines/ScanlinesTrigger.attributes.name.enableScanlines=启用扫描线
+triggers.scanlines/ScanlinesTrigger.attributes.name.screenWarpIntensity=屏幕扭曲强度

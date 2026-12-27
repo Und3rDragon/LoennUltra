@@ -1,0 +1,5 @@
+entities.Galactica/BlackHole.attributes.name.ForceModifier=力度修正
+entities.Galactica/StarManager.attributes.name.ThrustModifier=推力修正
+entities.Galactica/Wormhole.attributes.name.RequireDash=需要冲刺
+entities.Galactica/Wormhole.attributes.name.SetIsID=设置 Is ID
+entities.Galactica/Wormhole.attributes.name.SetTargetID=设置目标 ID
