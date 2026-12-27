@@ -50,7 +50,12 @@ function textureAtlas.clearCanvasArea(canvas, layer, x, y, width, height)
     local previousCanvas = love.graphics.getCanvas()
     local scissorX, scissorY, scissorWidth, scissorHeight = love.graphics.getScissor()
 
-    love.graphics.setCanvas(canvas, layer)
+    if layer then
+        love.graphics.setCanvas(canvas, layer)
+    else
+        love.graphics.setCanvas(canvas)
+    end
+
     love.graphics.push()
     love.graphics.origin()
     love.graphics.setScissor(x, y, width, height)
@@ -62,16 +67,11 @@ end
 
 function textureAtlas.clear()
     for i, atlas in ipairs(textureAtlas.atlases) do
-        -- Clear canvas arrays, release normal canvases
+        -- Clear canvas arrays
         if i <= textureAtlas.canvases then
             local canvas = textureAtlas.canvasArray
 
             textureAtlas.clearCanvasArea(canvas, i, 0, 0, textureAtlas.width, textureAtlas.height)
-
-        else
-            if atlas.image then
-                atlas.image:release()
-            end
         end
     end
 
@@ -166,16 +166,21 @@ end
 function textureAtlas.removeImage(image, quad, layer)
     local x, y, width, height = quad:getViewport()
 
-    local atlas = textureAtlas.atlases[layer]
+    local atlas
+
+    for _, candidate in ipairs(textureAtlas.atlases) do
+        if candidate.image == image and candidate.layer == layer then
+            atlas = candidate
+
+            break
+        end
+    end
 
     if atlas then
-        textureAtlas.clearCanvasArea(image, layer, x, y, width, height)
+        textureAtlas.clearCanvasArea(atlas.image, atlas.layer, x, y, width, height)
 
         table.insert(atlas.rectangles, utils.rectangle(x, y, width, height))
         sortAtlasRectangles(atlas)
-
-    else
-        image:release()
     end
 end
 
