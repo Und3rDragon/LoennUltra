@@ -21,3 +21,5 @@ triggers.isaBag/coreWindTrigger.attributes.name.patternHot=热风型
 triggers.isaBag/coreWindTrigger.attributes.name.patternCold=冷风型
 triggers.isaBag/forceVariantTrigger.attributes.name.variants=异变列表
 triggers.isaBag/forceVariantTrigger.attributes.name.variantMod=异变模式
+entities.isaBag/dreamSpinFake.attributes.name.useOnce=一次性使用
+triggers.isaBag/forceVariantTrigger.attributes.name.enableStyle=启用样式

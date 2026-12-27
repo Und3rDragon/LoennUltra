@@ -60,3 +60,5 @@ entities.FancyTileEntities/FancyIntroCrusher.attributes.name.manualTrigger=手�
 entities.floatySpaceBlock.attributes.name.connectsTo=连接到
 entities.floatySpaceBlock.attributes.name.randomSeed=随机种子
 entities.floatySpaceBlock.attributes.name.tileData=砖块数据
+triggers.everest/teleportTrigger.placements.description.instant_teleport_trigger=将玩家无缝传送到指定房间的重生点，不播放开场类型。
+triggers.everest/teleportTrigger.placements.description.teleport_trigger=将玩家传送到指定房间的重生点。
