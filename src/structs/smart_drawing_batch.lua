@@ -160,6 +160,8 @@ function orderedDrawingBatchMt.__index:release()
         end
     end
 
+    self:clear()
+
     return true
 end
 
@@ -303,12 +305,15 @@ end
 
 function unorderedDrawingBatchMt.__index:clear()
     self._lookup = {}
+    self._lookupRemovedIndices = {}
 end
 
 function unorderedDrawingBatchMt.__index:release()
     for _, batch in pairs(self._lookup) do
         batch:release()
     end
+
+    self:clear()
 
     return true
 end
