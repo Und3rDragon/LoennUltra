@@ -20,4 +20,4 @@ triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.offsetXFrom=X �
 triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.offsetXTo=X 偏移终点
 triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.offsetYFrom=Y 偏移起点
 triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.offsetYTo=Y 偏移终点
-triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.onlyOne=仅一次
+triggers.FurryHelper/momentumCameraOffsetTrigger.attributes.name.onlyOne=仅触发一次

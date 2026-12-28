@@ -1,11 +1,11 @@
 entities.luaCutscenes/luaTalker.attributes.description.onlyOnce=对话器在激活后是否应停用。再次进入房间或死亡会重新激活对话器。
 entities.luaCutscenes/luaTalker.attributes.description.filename=要加载的过场文件，路径相对于 mod 文件夹。不包含文件扩展名。
-entities.luaCutscenes/luaTalker.attributes.description.arguments=传递给对话器的额外参数。在代码中可通过 `arguments` 获取。如果可能，会尝试将其作为 Lua 代码求值。
+entities.luaCutscenes/luaTalker.attributes.description.arguments=传递给对话器的额外参数。在代码中可通过 “arguments” 获取。如果可能，会尝试将其作为 Lua 代码求值。
 entities.luaCutscenes/luaTalker.attributes.description.unskippable=对话器从一开始是否可被跳过。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.onlyOnce=触发器是否在每次加载房间时只触发一次。这意味着死亡或再次进入房间后它可以再次触发。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.oncePerSession=触发器是否在每个会话中只触发一次。这意味着除非玩家在切换房间前于该房间内死亡，否则触发器只会播放一次。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.filename=要加载的过场文件，路径相对于 mod 文件夹。不包含文件扩展名。
-triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.arguments=传递给过场的额外参数。在代码中可通过 `arguments` 获取。如果可能，会尝试将其作为 Lua 代码求值。
+triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.arguments=传递给过场的额外参数。在代码中可通过 “arguments” 获取。如果可能，会尝试将其作为 Lua 代码求值。
 triggers.luaCutscenes/luaCutsceneTrigger.attributes.description.unskippable=过场从一开始是否可被跳过。
 entities.luaCutscenes/luaTalker.attributes.name.arguments=参数
 entities.luaCutscenes/luaTalker.attributes.name.unskippable=不可跳过

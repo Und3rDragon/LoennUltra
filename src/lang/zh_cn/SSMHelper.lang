@@ -41,4 +41,4 @@ triggers.SSMHelper/CustomCheatTrigger.attributes.description.ignoreDirections=�
 triggers.SSMHelper/UnlockCheckpointTrigger.attributes.description.autoSave=触碰触发器时是否自动保存当前地图位置，\n效果类似解锁普通检查点。
 triggers.SSMHelper/UnlockCheckpointTrigger.attributes.description.room=要解锁检查点的房间名称。
 triggers.SSMHelper/UnlockCheckpointTriggerAdvanced.attributes.description.autoSave=触碰触发器时是否自动保存当前地图位置，\n效果类似解锁普通检查点。
-triggers.SSMHelper/UnlockCheckpointTriggerAdvanced.attributes.description.checkpoints=要解锁检查点的地图名和房间名列表，格式为 {SID}:{RoomName}。\n\n例如，要解锁 Maps/MyAwesomeCampaign/MapName.bin 中 b-00 房间的检查点，\n请输入 `MyAwesomeCampaign/MapName:b-00`。
+triggers.SSMHelper/UnlockCheckpointTriggerAdvanced.attributes.description.checkpoints=要解锁检查点的地图名和房间名列表，格式为 {SID}:{RoomName}。\n\n例如，要解锁 Maps/MyAwesomeCampaign/MapName.bin 中 b-00 房间的检查点，\n请输入 “MyAwesomeCampaign/MapName:b-00”。

@@ -29,19 +29,22 @@ function formFieldsUtils.translateFieldLanguage(fieldName, key, language)
     end
 end
 
--- String and color controls give shared field translations priority over prepared names.
 function formFieldsUtils.getLabel(name, options)
-    local function caption(language, displayName)
+    local function caption(language, displayName, isFallback)
+        if displayName and not isFallback then
+            return displayName
+        end
+
         local translated = not options.skipEntityTranslation and formFieldsUtils.translateFieldLanguage(name, "name", language)
 
         return translated or displayName or name
     end
 
-    local label = uiElements.label(caption(languageRegistry.getLanguage(), options.displayName))
-    local englishName = formUtils.getPreparedEnglishPropertyName(options)
+    local label = uiElements.label(caption(languageRegistry.getLanguage(), options.displayName, options._displayNameIsFallback))
+    local englishName, englishNameIsFallback = formUtils.getPreparedEnglishPropertyName(options)
 
     if englishName then
-        label._englishCaption = caption(formUtils.getEnglishLanguage(), englishName)
+        label._englishCaption = caption(formUtils.getEnglishLanguage(), englishName, englishNameIsFallback)
     end
 
     return label
