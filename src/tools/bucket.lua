@@ -27,6 +27,7 @@ tool.image = nil
 tool.mode = "currentRoom"
 tool.modes = {
     "currentRoom",
+    "wholeRoom",
     "allRooms"
 }
 
@@ -48,19 +49,17 @@ local startX, startY
 local dragX, dragY
 local points = {}
 local pointsConnectedLines
-local currentFloodMatrix
+local currentFloodMatrix, previewTiles
 
-local function floodFill(matrix, x, y)
+local function floodFill(matrix, x, y, targetedTiles, processed)
     local result = {}
     local roomWidth, roomHeight = matrix:size()
 
     local tlx, tly, brx, bry = math.huge, math.huge, 0, 0
-    local processed
-    local targetedTiles
 
     if x >= 1 and x <= roomWidth and y >= 1 and y <= roomHeight then
-        processed = matrixLib.filled(false, roomWidth, roomHeight)
-        targetedTiles = matrixLib.filled(false, roomWidth, roomHeight)
+        processed = processed or matrixLib.filled(false, roomWidth, roomHeight)
+        targetedTiles = targetedTiles or matrixLib.filled(false, roomWidth, roomHeight)
 
         local material = matrix:get(x, y)
         local needsProcessing = {{x, y}}
@@ -95,6 +94,13 @@ local function floodFill(matrix, x, y)
     return result, targetedTiles, tlx, tly, brx, bry
 end
 
+function tool.setMode(mode)
+    tool.mode = mode
+    points, currentFloodMatrix, pointsConnectedLines = {}, nil, nil
+    lastAllRoomsClick = nil
+    return true
+end
+
 local function updatePoints(x, y)
     local room = state.getSelectedRoom()
 
@@ -104,16 +110,38 @@ local function updatePoints(x, y)
     end
 
     if room and x and y then
-        -- Part of the same flooded region
-        if currentFloodMatrix and currentFloodMatrix:get(x, y) then
+        local tilesMatrix = room[tool.layer].matrix
+        if previewTiles == tilesMatrix and currentFloodMatrix and currentFloodMatrix:get(x, y) then
             return
         end
+        previewTiles = tilesMatrix
 
-        local tiles = room[tool.layer]
-        local tilesMatrix = tiles.matrix
+        if tool.mode == "wholeRoom" then
+            local material = tilesMatrix:get(x, y)
+            local width, height = tilesMatrix:size()
+            local processed = matrixLib.filled(false, width, height)
+            currentFloodMatrix = matrixLib.filled(false, width, height)
+            points, pointsConnectedLines = {}, {}
 
-        points, currentFloodMatrix = floodFill(tilesMatrix, x, y)
-        pointsConnectedLines = brushToolUtils.connectEdgesFromPoints(points)
+            if material then
+                for ty = 1, height do
+                    for tx = 1, width do
+                        if not processed:get(tx, ty) and tilesMatrix:get(tx, ty) == material then
+                            local region = floodFill(tilesMatrix, tx, ty, currentFloodMatrix, processed)
+                            for _, point in ipairs(region) do
+                                table.insert(points, point)
+                            end
+                            for _, line in ipairs(brushToolUtils.connectEdgesFromPoints(region)) do
+                                table.insert(pointsConnectedLines, line)
+                            end
+                        end
+                    end
+                end
+            end
+        else
+            points, currentFloodMatrix = floodFill(tilesMatrix, x, y)
+            pointsConnectedLines = brushToolUtils.connectEdgesFromPoints(points)
+        end
     end
 end
 
@@ -191,6 +219,11 @@ local function handleActionClick(x, y, force)
             return
         end
 
+        if tool.mode == "wholeRoom" and tilesMatrix:get(tx + 1, ty + 1) == tool.material then
+            return
+        end
+
+        updatePoints(tx + 1, ty + 1)
         if #points > 0 then
             for _, point in ipairs(points) do
                 matrix:set(point[1], point[2], tool.material)
@@ -292,6 +325,7 @@ function tool.draw()
 end
 
 function tool.editorMapTargetChanged()
+    previewTiles = nil
     brushToolUtils.clearTileSnapshot(tool)
 end
 
