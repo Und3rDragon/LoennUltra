@@ -1072,6 +1072,8 @@ triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthY=The ver
 triggers.cameraOffsetTrigger.placements.name.camera_offset=Camera Offset
 triggers.cameraOffsetTrigger.attributes.description.cameraX=Offsets the player camera on the X axis.
 triggers.cameraOffsetTrigger.attributes.description.cameraY=Offsets the player camera on the Y axis.
+triggers.cameraOffsetTrigger.attributes.description.xOnly=The camera will only lock on the X axis.
+triggers.cameraOffsetTrigger.attributes.description.yOnly=The camera will only lock on the Y axis.
 
 # Camera Target
 triggers.cameraTargetTrigger.placements.name.camera_target=Camera Target

@@ -1493,6 +1493,8 @@ triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthY=设置�
 triggers.cameraOffsetTrigger.placements.name.camera_offset=Camera Offset
 triggers.cameraOffsetTrigger.attributes.description.cameraX=在X轴上偏移玩家镜头。\n译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
 triggers.cameraOffsetTrigger.attributes.description.cameraY=在Y轴上偏移玩家镜头。\n译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+triggers.cameraOffsetTrigger.attributes.description.xOnly=设置镜头是否仅在 X 轴上锁定。
+triggers.cameraOffsetTrigger.attributes.description.yOnly=设置镜头是否仅在 Y 轴上锁定。
 
 # Camera Target
 triggers.cameraTargetTrigger.placements.name.camera_target=Camera Target
@@ -2292,6 +2294,8 @@ triggers.cameraAdvanceTargetTrigger.attributes.name.lerpStrengthX=插值强度 X
 triggers.cameraAdvanceTargetTrigger.attributes.name.lerpStrengthY=插值强度 Y
 triggers.cameraOffsetTrigger.attributes.name.cameraX=镜头 X
 triggers.cameraOffsetTrigger.attributes.name.cameraY=镜头 Y
+triggers.cameraOffsetTrigger.attributes.name.xOnly=仅 X
+triggers.cameraOffsetTrigger.attributes.name.yOnly=仅 Y
 triggers.cameraTargetTrigger.attributes.name.positionMode=位置模式
 triggers.cameraTargetTrigger.attributes.name.yOnly=仅 Y
 triggers.cameraTargetTrigger.attributes.name.xOnly=仅 X
