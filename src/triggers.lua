@@ -865,6 +865,12 @@ function triggers.warnAboveSize(room, layer, trigger)
     return math.huge, math.huge
 end
 
+function triggers.nodeInitialCount(room, layer, trigger)
+    local minimum = triggers.nodeLimits(room, layer, trigger)
+
+    return triggers.getHandlerValue(trigger, room, "nodeInitialCount", minimum)
+end
+
 function triggers.nodeLimits(room, layer, trigger)
     return triggers.getHandlerValue(trigger, room, "nodeLimits", 0, 0)
 end
