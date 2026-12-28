@@ -4,6 +4,47 @@ local sceneHandler = require("scene_handler")
 local inputHandler = {}
 
 local mouseButtonsPressed = {}
+local capturedMouse
+
+-- A tool can own an accepted press through release, even over another device.
+function inputHandler.captureMouse(button, onMove, onRelease, onCancel)
+    local press = mouseButtonsPressed[button]
+    if capturedMouse or not press then
+        return false
+    end
+
+    local ui = package.loaded["ui"]
+    local uiSawPress = ui and press.uiPresses and ui.mousePresses > press.uiPresses
+    capturedMouse = {
+        button = button, move = onMove, release = onRelease, cancel = onCancel,
+        ui = uiSawPress and ui
+    }
+    return true
+end
+
+local function finishMouseCapture(x, y)
+    local capture = capturedMouse
+    local press = mouseButtonsPressed[capture.button]
+    capturedMouse = nil
+    -- Suppress the normal tool release/click, including any release after cancellation.
+    mouseButtonsPressed[capture.button] = nil
+
+    -- The UI saw the canvas press before the tool captured it. Balance just its
+    -- bookkeeping without forwarding a release to room picking or other tools.
+    if capture.ui then
+        capture.ui.mousereleased(x or press[1], y or press[2], capture.button, press.istouch, press.presses)
+    end
+
+    return capture
+end
+
+function inputHandler.cancelMouseCapture()
+    if capturedMouse then
+        local capture = finishMouseCapture()
+        capture.cancel()
+    end
+end
+
 local dragTreshold = 2
 
 local windowFocused = true
@@ -106,6 +147,11 @@ function inputHandler.getMouseDragDelta(x, y, button, istouch)
 end
 
 function love.keypressed(key, scancode, isrepeat)
+    if key == "escape" and capturedMouse then
+        inputHandler.cancelMouseCapture()
+        return
+    end
+
     -- Tab is normally consumed by UI focus traversal before the scoped hotkey device sees it.
     -- Toggle the toolbar here, before dispatching the key to the scene, so the configured key
     -- always works in the editor.
@@ -166,6 +212,11 @@ function love.mousemoved(x, y, dx, dy, istouch)
         return
     end
 
+    if capturedMouse then
+        capturedMouse.move(x, y)
+        return
+    end
+
     for button, data <- mouseButtonsPressed do
         sceneHandler.sendEvent("mousedragmoved", inputHandler.getMouseDragDelta(x, y, button, istouch))
     end
@@ -179,7 +230,14 @@ function love.mousepressed(x, y, button, istouch, presses)
         return
     end
 
-    mouseButtonsPressed[button] = {x, y, x, y}
+    if capturedMouse then
+        return
+    end
+
+    local ui = package.loaded["ui"]
+    mouseButtonsPressed[button] = {
+        x, y, x, y, istouch = istouch, presses = presses, uiPresses = ui and ui.mousePresses
+    }
 
     sceneHandler.sendEvent("mousepressed", x, y, button, istouch, presses)
     updateImeFocus()
@@ -188,6 +246,15 @@ end
 function love.mousereleased(x, y, button, istouch, presses)
     -- Mouse events on Mac should only be handled if window is focused
     if not windowFocused and usingMacOS then
+        return
+    end
+
+    if capturedMouse and capturedMouse.button == button then
+        local capture = finishMouseCapture(x, y)
+        capture.release(x, y)
+        return
+    end
+    if not mouseButtonsPressed[button] then
         return
     end
 
@@ -210,6 +277,9 @@ function love.resize(width, height)
 end
 
 function love.wheelmoved(dx, dy)
+    if capturedMouse then
+        return
+    end
     sceneHandler.sendEvent("wheelmoved", dx, dy)
 end
 
@@ -219,6 +289,9 @@ end
 
 function love.focus(focus)
     windowFocused = focus
+    if not focus then
+        inputHandler.cancelMouseCapture()
+    end
 
     sceneHandler.sendEvent("focus", focus)
 

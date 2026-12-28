@@ -202,6 +202,12 @@ function decals.getDrawable(texture, handler, room, decal, viewport)
     return drawable, depth
 end
 
+function decals.getTransformDrawable(room, decal)
+    if type(decal.texture) == "string" and atlases.gameplay[decal.texture] then
+        return decals.getDrawable(decal.texture, nil, room, decal)
+    end
+end
+
 function decals.getSelection(room, decal)
     local drawable = decals.getDrawable(decal.texture, nil, room, decal, nil)
 

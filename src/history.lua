@@ -38,23 +38,25 @@ function history.reset()
 end
 
 function history.undo()
+    sceneHandler.sendEvent("editorHistoryWillReplay")
     local ok = history.timeline:backward()
 
     if ok then
         history.madeChanges = true
 
-    else
+    elseif ok == false then
         sceneHandler.sendEvent("editorHistoryUndoEmpty")
     end
 end
 
 function history.redo()
+    sceneHandler.sendEvent("editorHistoryWillReplay")
     local ok = history.timeline:forward()
 
     if ok then
         history.madeChanges = true
 
-    else
+    elseif ok == false then
         sceneHandler.sendEvent("editorHistoryRedoEmpty")
     end
 end

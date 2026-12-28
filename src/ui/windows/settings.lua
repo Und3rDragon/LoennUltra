@@ -95,7 +95,9 @@ local defaultTabForms = {
             {
                 title = "ui.settings_window.group.editor.tools",
                 fieldOrder = {
-                    "editor.toolsPersistUsingGroup"
+                    "editor.toolsPersistUsingGroup",
+                    "editor.selectionColor",
+                    "editor.marqueeHighlightColor",
                 }
             },
             {
@@ -674,6 +676,16 @@ local defaultFieldInformation = {
 
     ["ui.hotkeys.focusMaterialSearch"] = {
         fieldType = "keyboard_hotkey"
+    },
+
+    ["editor.selectionColor"] = {
+        fieldType = "color",
+        showAlpha = true
+    },
+
+    ["editor.marqueeHighlightColor"] = {
+        fieldType = "color",
+        showAlpha = true
     },
 
     ["font.highlightColor"] = {

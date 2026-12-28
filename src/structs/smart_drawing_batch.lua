@@ -1,6 +1,7 @@
 local utils = require("utils")
 local matrix = require("utils.matrix")
 local drawing = require("utils.drawing")
+local drawableSprite = require("structs.drawable_sprite")
 
 local atlases = require("atlases")
 local runtimeAtlas = require("runtime_atlas")
@@ -22,6 +23,7 @@ local spriteBatchSize = 1000
 
 function orderedDrawingBatchMt.__index:addFromDrawable(drawable)
     local typ = utils.typeof(drawable)
+    local spriteBatch, spriteIndex
 
     if drawable.getDrawableSprite then
         local sprites = drawable:getDrawableSprite()
@@ -45,8 +47,7 @@ function orderedDrawingBatchMt.__index:addFromDrawable(drawable)
         local layer = drawable.meta and drawable.meta.layer
 
         if image then
-            local offsetX = drawable.offsetX or math.floor((drawable.justificationX or 0.0) * drawable.meta.realWidth + drawable.meta.offsetX) + drawable.renderOffsetX
-            local offsetY = drawable.offsetY or math.floor((drawable.justificationY or 0.0) * drawable.meta.realHeight + drawable.meta.offsetY) + drawable.renderOffsetY
+            local offsetX, offsetY = drawableSprite.getDrawOrigin(drawable)
 
             local colorChanged = not utils.sameColor(drawable.color, self._lastColor)
             local targetImage = layer and self._layeredImage or image
@@ -76,11 +77,12 @@ function orderedDrawingBatchMt.__index:addFromDrawable(drawable)
             self._lastColor = drawable.color
             self._imagesCurrentBatch += 1
 
+            spriteBatch = self._lastBatch
             if layer then
-                self._lastBatch:addLayer(layer, drawable.quad, drawable.x, drawable.y, drawable.rotation, drawable.scaleX, drawable.scaleY, offsetX, offsetY)
+                spriteIndex = spriteBatch:addLayer(layer, drawable.quad, drawable.x, drawable.y, drawable.rotation, drawable.scaleX, drawable.scaleY, offsetX, offsetY)
 
             else
-                self._lastBatch:add(drawable.quad, drawable.x, drawable.y, drawable.rotation, drawable.scaleX, drawable.scaleY, offsetX, offsetY)
+                spriteIndex = spriteBatch:add(drawable.quad, drawable.x, drawable.y, drawable.rotation, drawable.scaleX, drawable.scaleY, offsetX, offsetY)
             end
         end
 
@@ -102,11 +104,36 @@ function orderedDrawingBatchMt.__index:addFromDrawable(drawable)
     end
 
     self._lastType = typ
+    return spriteBatch, spriteIndex
 end
 
-function orderedDrawingBatchMt.__index:draw()
+local function drawRanges(batch, replacements)
+    local first, count = 1, batch:getCount()
+    for _, replacement in ipairs(replacements) do
+        if first < replacement.index then
+            batch:setDrawRange(first, replacement.index - first)
+            love.graphics.draw(batch)
+        end
+        replacement.drawable:draw()
+        first = replacement.index + 1
+    end
+    if first <= count then
+        batch:setDrawRange(first, count - first + 1)
+        love.graphics.draw(batch)
+    end
+end
+
+function orderedDrawingBatchMt.__index:draw(ranges)
     for _, drawable in ipairs(self._drawables) do
-        if drawable.draw then
+        local replacements = ranges and ranges[drawable]
+        if replacements then
+            local ok, err = pcall(drawRanges, drawable, replacements)
+            drawable:setDrawRange()
+            if not ok then
+                error(err, 0)
+            end
+
+        elseif drawable.draw then
             drawable:draw()
 
         else

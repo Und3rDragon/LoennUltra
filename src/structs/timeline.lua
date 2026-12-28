@@ -6,17 +6,22 @@ timeline._MT.__index = {}
 -- index is the number of snapshots currently applied:
 --   index == 0            -> the timeline sits at the state before every snapshot
 --   index == #snapshots   -> every snapshot is applied
--- backward runs snapshots[index] and then decrements; forward increments first, then runs it.
+-- Checked snapshots can reject a replay before the index changes.
 -- Keeping the index a plain "applied count" is what makes undo/redo stop cleanly at both ends,
 -- and what lets addSnapshot drop the redo branch after an undo.
 function timeline._MT.__index:forward()
     if self.index < #self.snapshots then
-        self.index += 1
-
-        local snapshot = self.snapshots[self.index]
-
-        if snapshot then
-            snapshot.forward(snapshot.data)
+        local snapshot = self.snapshots[self.index + 1]
+        if snapshot and snapshot.checkedReplay then
+            if snapshot.forward(snapshot.data) == false then
+                return nil
+            end
+            self.index += 1
+        else
+            self.index += 1
+            if snapshot then
+                snapshot.forward(snapshot.data)
+            end
         end
 
         return true
@@ -29,10 +34,16 @@ function timeline._MT.__index:backward()
     if self.index >= 1 then
         local snapshot = self.snapshots[self.index]
 
-        self.index -= 1
-
-        if snapshot then
-            snapshot.backward(snapshot.data)
+        if snapshot and snapshot.checkedReplay then
+            if snapshot.backward(snapshot.data) == false then
+                return nil
+            end
+            self.index -= 1
+        else
+            self.index -= 1
+            if snapshot then
+                snapshot.backward(snapshot.data)
+            end
         end
 
         return true

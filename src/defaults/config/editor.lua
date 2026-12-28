@@ -1,6 +1,8 @@
 return {
     -- Display
     alwaysShowNodes = true,
+    selectionColor = "ffffff1f",
+    marqueeHighlightColor = "ffe04b2e",
     extendedTriggerText = true,
     tooltipWaitDuration = 0,
     showEnglishPropertyNames = false,

@@ -200,6 +200,10 @@ function roomResizer.mousepressed(x, y, button, istouch, presses)
 
     if button == actionButton and (itemType == "room" or itemType == "filler") then
         if draggingPreview then
+            local tool = require("tools").currentTool
+            if tool and tool.hitsDecalGizmo and tool.hitsDecalGizmo(x, y) then
+                return
+            end
             dragging = draggingPreview
             draggingItem = item
             draggingItemType = itemType

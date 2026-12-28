@@ -176,11 +176,17 @@ function drawableSpriteMt.__index:drawRectangle(mode, color)
     end
 end
 
+function drawableSpriteStruct.getDrawOrigin(drawable)
+    local meta = drawable.meta
+    return drawable.offsetX or math.floor((drawable.justificationX or 0.0) * meta.realWidth + meta.offsetX) + drawable.renderOffsetX,
+           drawable.offsetY or math.floor((drawable.justificationY or 0.0) * meta.realHeight + meta.offsetY) + drawable.renderOffsetY
+end
+
+drawableSpriteMt.__index.getDrawOrigin = drawableSpriteStruct.getDrawOrigin
+
 function drawableSpriteMt.__index:draw(alpha)
     local meta = self.meta
-
-    local offsetX = self.offsetX or math.floor((self.justificationX or 0.0) * meta.realWidth + self.meta.offsetX) + self.renderOffsetX
-    local offsetY = self.offsetY or math.floor((self.justificationY or 0.0) * meta.realHeight + self.meta.offsetY) + self.renderOffsetY
+    local offsetX, offsetY = drawableSpriteStruct.getDrawOrigin(self)
 
     local layer = self.meta.layer
 

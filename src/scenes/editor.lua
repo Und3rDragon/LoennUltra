@@ -115,7 +115,23 @@ end
 function editorScene:draw()
     if self.viewerState.map then
         love.graphics.setLineWidth(1)
-        self.celesteRender.drawMap(self.viewerState)
+        local tool = require("tools").currentTool
+        local preview = tool and tool.getDecalTransformPreview and tool.getDecalTransformPreview()
+
+        if preview then
+            -- Legacy drawMap wrappers forward only the viewer state. Scope the
+            -- preview to this draw, even if a plugin raises an error.
+            local viewer = self.viewerState
+            local previous = viewer.decalTransformPreview
+            viewer.decalTransformPreview = preview
+            local ok, err = pcall(self.celesteRender.drawMap, viewer)
+            viewer.decalTransformPreview = previous
+            if not ok then
+                error(err, 0)
+            end
+        else
+            self.celesteRender.drawMap(self.viewerState)
+        end
 
     else
         local windowWidth, windowHeight = self.viewerState.viewport.width, self.viewerState.viewport.height

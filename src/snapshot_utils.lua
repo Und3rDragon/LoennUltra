@@ -26,12 +26,57 @@ local function redrawLayer(room, layer)
     end
 end
 
-local function getRoomLayerSnapshot(room, layer, description, itemsBefore, itemsAfter)
+local function copyDecalReferences(layer, items)
+    if layer == "decalsFg" or layer == "decalsBg" then
+        local references = {}
+        for index, item in ipairs(items) do
+            references[index] = item
+        end
+        return references
+    end
+end
+
+-- Decal commands can retain a live item table across delete, paste, and layer transfer.
+-- Restore that identity along with the saved values so adjacent edits still replay on it.
+local function restoreLayer(room, layer, saved, references)
+    local items = utils.deepcopy(saved)
+    if references then
+        for index, item in ipairs(references) do
+            for key in pairs(item) do
+                item[key] = nil
+            end
+            for key, value in pairs(items[index]) do
+                item[key] = value
+            end
+            items[index] = item
+        end
+    end
+    roomStruct.setLayer(room, layer, items)
+    if references and room == state.getSelectedRoom() then
+        local liveItems = {}
+        for _, item in ipairs(items) do
+            liveItems[item] = true
+        end
+        local handler = layerHandlers.getHandler(layer)
+        for _, selections in ipairs({state.selectionToolTargets, state.selectionToolPreviews}) do
+            for _, selection in ipairs(selections) do
+                if liveItems[selection.item] then
+                    local bounds = handler.getSelection(room, selection.item)
+                    selection.layer = layer
+                    selection.x, selection.y = bounds.x, bounds.y
+                    selection.width, selection.height = bounds.width, bounds.height
+                end
+            end
+        end
+    end
+end
+
+local function getRoomLayerSnapshot(room, layer, description, itemsBefore, itemsAfter, refsBefore, refsAfter)
     local function forward(data)
         local targetRoom = state.getRoomByName(data.room)
 
         if targetRoom then
-            roomStruct.setLayer(targetRoom, layer, utils.deepcopy(itemsAfter))
+            restoreLayer(targetRoom, layer, itemsAfter, refsAfter)
 
             redrawLayer(targetRoom, layer)
         end
@@ -41,7 +86,7 @@ local function getRoomLayerSnapshot(room, layer, description, itemsBefore, items
         local targetRoom = state.getRoomByName(data.room)
 
         if targetRoom then
-            roomStruct.setLayer(targetRoom, layer, utils.deepcopy(itemsBefore))
+            restoreLayer(targetRoom, layer, itemsBefore, refsBefore)
 
             redrawLayer(targetRoom, layer)
         end
@@ -62,18 +107,21 @@ function snapshotUtils.roomLayerSnapshot(callback, room, layer, description)
     local handler = layerHandlers.getHandler(layer)
     local targetItems = handler.getRoomItems(room, layer)
     local targetsBefore = utils.deepcopy(targetItems)
+    local refsBefore = copyDecalReferences(layer, targetItems)
 
     local res = {callback()}
 
     local targetsAfter = utils.deepcopy(targetItems)
     local snapshotFunction = tiles.tileLayers[layer] and snapshotUtils.roomTilesSnapshot or getRoomLayerSnapshot
 
-    return snapshotFunction(room, layer, description, targetsBefore, targetsAfter), unpack(res)
+    return snapshotFunction(room, layer, description, targetsBefore, targetsAfter,
+        refsBefore, copyDecalReferences(layer, targetItems)), unpack(res)
 end
 
 function snapshotUtils.roomLayersSnapshot(callback, room, layers, description)
     local targets = {}
     local befores = {}
+    local refsBefore = {}
     local snapshots = {}
 
     for _, layer in ipairs(layers) do
@@ -83,6 +131,7 @@ function snapshotUtils.roomLayersSnapshot(callback, room, layers, description)
 
         targets[layer] = targetItems
         befores[layer] = targetsBefore
+        refsBefore[layer] = copyDecalReferences(layer, targetItems)
     end
 
     local res = {callback()}
@@ -92,7 +141,8 @@ function snapshotUtils.roomLayersSnapshot(callback, room, layers, description)
         local targetsBefore = befores[layer]
         local targetsAfter = utils.deepcopy(targetItems)
         local snapshotFunction = tiles.tileLayers[layer] and snapshotUtils.roomTilesSnapshot or getRoomLayerSnapshot
-        local snapshot = snapshotFunction(room, layer, description, targetsBefore, targetsAfter)
+        local snapshot = snapshotFunction(room, layer, description, targetsBefore, targetsAfter,
+            refsBefore[layer], copyDecalReferences(layer, targetItems))
 
         table.insert(snapshots, snapshot)
     end

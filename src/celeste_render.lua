@@ -290,18 +290,52 @@ local function releaseTarget(target)
     end
 end
 
-local function drawBatches(batches)
+-- Resolve and sort replacement slots once per gesture and batch generation.
+-- A save/export can rebuild the room while the pointer is still captured.
+local function previewRanges(batches, preview)
+    if preview.batches == batches then
+        return preview.ranges
+    end
+    local ranges = {}
+    local members = preview.members or {preview}
     for _, batch in ipairs(batches) do
         for _, drawable in ipairs(batch) do
-            drawable:draw()
+            if drawable.decalSlots then
+                for _, member in ipairs(members) do
+                    local slot = drawable.decalSlots[member.item]
+                    if slot then
+                        local list = ranges[slot.batch] or {}
+                        ranges[slot.batch] = list
+                        list[#list + 1] = {index = slot.index, drawable = member.drawable}
+                    end
+                end
+            end
+        end
+    end
+    for _, list in pairs(ranges) do
+        table.sort(list, function(a, b) return a.index < b.index end)
+    end
+    preview.batches, preview.ranges = batches, ranges
+    return ranges
+end
+
+local function drawBatches(batches, preview)
+    local ranges = preview and previewRanges(batches, preview)
+    for _, batch in ipairs(batches) do
+        for _, drawable in ipairs(batch) do
+            if ranges and drawable.decalSlots then
+                drawable:draw(ranges)
+            else
+                drawable:draw()
+            end
         end
     end
 end
 
 -- A plugin drawable can invalidate its own room during a live or canvas draw.
-local function drawBorrowedBatches(batches)
+local function drawBorrowedBatches(batches, preview)
     drawingDepth += 1
-    local ok, message = pcall(drawBatches, batches)
+    local ok, message = pcall(drawBatches, batches, preview)
     drawingDepth -= 1
 
     if drawingDepth == 0 and #deferredReleases > 0 then
@@ -967,7 +1001,11 @@ local function getDecalsBatchTaskFunc(decals, room, fg, viewport)
                 local batchDepth = depth or defaultDepth
                 local batch = getOrCreateSmartBatch(batches, batchDepth)
 
-                batch:addFromDrawable(drawable)
+                local spriteBatch, index = batch:addFromDrawable(drawable)
+                if index then
+                    batch.decalSlots = batch.decalSlots or setmetatable({}, {__mode = "k"})
+                    batch.decalSlots[decal] = {batch = spriteBatch, index = index}
+                end
             end
         end
 
@@ -1286,11 +1324,11 @@ function celesteRender.getRoomBatches(room, state)
     return cache.complete
 end
 
-local function drawRoomFromBatches(room, state, selected)
+local function drawRoomFromBatches(room, state, selected, preview)
     local orderedBatches = celesteRender.getRoomBatches(room, state)
 
     if orderedBatches then
-        local ok, message = drawBorrowedBatches(orderedBatches)
+        local ok, message = drawBorrowedBatches(orderedBatches, preview)
         if not ok then
             error(message, 0)
         end
@@ -1430,7 +1468,7 @@ function celesteRender.forceRedrawVisibleRooms(rooms, state, selectedItem, selec
     end
 end
 
-function celesteRender.drawRooms(rooms, state, selectedItem, selectedItemType)
+function celesteRender.drawRooms(rooms, state, selectedItem, selectedItemType, preview)
     local viewport = state.viewport
 
     for _, room in ipairs(rooms) do
@@ -1442,7 +1480,7 @@ function celesteRender.drawRooms(rooms, state, selectedItem, selectedItemType)
         end
 
         if ALLOW_NON_VISIBLE_BACKGROUND_DRAWING or roomVisible then
-            celesteRender.drawRoom(room, state, selected, roomVisible)
+            celesteRender.drawRoom(room, state, selected, roomVisible, preview and preview.room == room and preview)
         end
     end
 end
@@ -1637,7 +1675,7 @@ local function drawScreenTexts(rooms, state)
     love.graphics.pop()
 end
 
-function celesteRender.drawRoom(room, state, selected, visible)
+function celesteRender.drawRoom(room, state, selected, visible, preview)
     -- Getting the canvas starts background drawing tasks
     -- This should start regardless of the room being visible or not
     local redrawRoom = selected or ALWAYS_REDRAW_UNSELECTED_ROOMS
@@ -1671,7 +1709,7 @@ function celesteRender.drawRoom(room, state, selected, visible)
             end
 
             if redrawRoom then
-                drawRoomFromBatches(room, state, selected)
+                drawRoomFromBatches(room, state, selected, preview)
 
             elseif roomVisibleWidth > 2 and roomVisibleHeight > 2 then
                 if canvas then
@@ -1742,8 +1780,10 @@ function celesteRender.drawFiller(filler, viewport)
     end, viewport)
 end
 
-function celesteRender.drawMap(state)
+function celesteRender.drawMap(state, preview)
     if state and state.map then
+        preview = preview or state.decalTransformPreview
+
         local map = state.map
         local viewport = state.viewport
 
@@ -1751,7 +1791,7 @@ function celesteRender.drawMap(state)
             local selectedItem, selectedItemType = state.getSelectedItem()
 
             celesteRender.drawFillers(map.fillers, state, selectedItem, selectedItemType)
-            celesteRender.drawRooms(map.rooms, state, selectedItem, selectedItemType)
+            celesteRender.drawRooms(map.rooms, state, selectedItem, selectedItemType, preview)
             drawScreenTexts(map.rooms, state)
         end
     end

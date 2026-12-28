@@ -12,6 +12,7 @@ local hotkeyHandler = require("hotkey_handler")
 local celesteRender = require("celeste_render")
 local roomStruct = require("structs.room")
 local selectionUtils = require("selections")
+local appearance = require("selection_appearance")
 
 local tool = {}
 
@@ -687,26 +688,17 @@ local function drawSelectionArea()
         if selectionRectangle.width >= 1 and selectionRectangle.height >= 1 then
             viewportHandler.drawRelativeTo(0, 0, function()
                 drawing.callKeepOriginalColor(function()
-                    local x, y = selectionRectangle.x, selectionRectangle.y
-                    local width, height = selectionRectangle.width, selectionRectangle.height
-
-                    local borderColor = colors.selectionBorderColor
-                    local fillColor = colors.selectionFillColor
-
                     local lineWidth = love.graphics.getLineWidth()
-
-                    love.graphics.setColor(fillColor)
-                    love.graphics.rectangle("fill", x, y, width, height)
-
-                    love.graphics.setColor(borderColor)
-                    love.graphics.rectangle("line", x - lineWidth / 2, y - lineWidth / 2, width + lineWidth, height + lineWidth)
+                    love.graphics.setLineWidth(1 / viewportHandler.viewport.scale)
+                    appearance.drawMarquee(selectionRectangle)
+                    love.graphics.setLineWidth(lineWidth)
                 end)
             end)
         end
     end
 end
 
-local function drawSelectionRectanglesCommon(targets, borderColor, fillColor, lineWidth, alreadyDrawn)
+local function drawSelectionRectanglesCommon(targets, borderColor, fillColor, alreadyDrawn)
     alreadyDrawn = alreadyDrawn or {}
 
     if targets then
@@ -714,6 +706,8 @@ local function drawSelectionRectanglesCommon(targets, borderColor, fillColor, li
         -- TODO - See if we can use sprite batches here
         viewportHandler.drawRelativeTo(0, 0, function()
             drawing.callKeepOriginalColor(function()
+                local lineWidth = love.graphics.getLineWidth()
+                love.graphics.setLineWidth(1 / viewportHandler.viewport.scale)
                 for item, _ in pairs(targets) do
                     if not alreadyDrawn[item] then
                         local x, y = item.x, item.y
@@ -732,29 +726,26 @@ local function drawSelectionRectanglesCommon(targets, borderColor, fillColor, li
                         love.graphics.rectangle("fill", x, y, width, height)
 
                         love.graphics.setColor(borderColor)
-                        love.graphics.rectangle("line", x - lineWidth / 2, y - lineWidth / 2, width + lineWidth, height + lineWidth)
+                        love.graphics.rectangle("line", x, y, width, height)
 
                         alreadyDrawn[item] = true
                     end
                 end
+                love.graphics.setLineWidth(lineWidth)
             end)
         end)
     end
 end
 
 local function drawSelectionRectangles()
-    local previewBorderColor = colors.selectionPreviewBorderColor
-    local previewFillColor = colors.selectionPreviewFillColor
-    local completeBorderColor = colors.selectionCompleteBorderColor
-    local completeFillColor = colors.selectionCompleteFillColor
-
-    local lineWidth = love.graphics.getLineWidth()
+    local previewBorderColor, previewFillColor = appearance.preview()
+    local completeBorderColor, completeFillColor = appearance.committed()
     local drawnSelections = {}
 
     local selectionTargets = getSelectionTargets()
 
-    drawSelectionRectanglesCommon(selectionPreviews, previewBorderColor, previewFillColor, lineWidth, drawnSelections)
-    drawSelectionRectanglesCommon(selectionTargets, completeBorderColor, completeFillColor, lineWidth, drawnSelections)
+    drawSelectionRectanglesCommon(selectionPreviews, previewBorderColor, previewFillColor, drawnSelections)
+    drawSelectionRectanglesCommon(selectionTargets, completeBorderColor, completeFillColor, drawnSelections)
 end
 
 local function drawRoomPlacementPreview()
