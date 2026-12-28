@@ -1,8 +1,8 @@
 entities.LakeSideCode/StartDoor.attributes.name.closedColorgrade=关闭时调色
 entities.LakeSideCode/StartDoor.attributes.name.endAmbience=结束环境音
-entities.LakeSideCode/StartDoor.attributes.name.endFlag=结束 flag
+entities.LakeSideCode/StartDoor.attributes.name.endFlag=结束 Flag
 entities.LakeSideCode/StartDoor.attributes.name.openColorgrade=打开时调色
-triggers.LakeSideCode/CookTrigger.attributes.name.requiredFlag=所需 flag
+triggers.LakeSideCode/CookTrigger.attributes.name.requiredFlag=所需 Flag
 triggers.LakeSideCode/FishingTrigger.attributes.description.allowCatchingOnLand=勾选后，即使鱼饵没有落入水中也能钓到鱼。
 triggers.LakeSideCode/FishingTrigger.attributes.description.fishType=此处可钓到的鱼类型。
 triggers.LakeSideCode/FishingTrigger.attributes.description.requiredBait=钓到鱼所需的鱼饵。若为 Nothing，则总能钓到鱼。

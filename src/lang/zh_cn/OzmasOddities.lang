@@ -35,10 +35,10 @@ entities.OzmasOddities/SnapshotController.placements.description.SnapshotControl
 entities.OzmasOddities/DisableNeutralDropController.placements.description.DisableNeutralDropController=禁用玩家无方向输入丢下抛接物的能力。
 entities.OzmasOdditiesDisableNeutralDropController.attributes.description.permanent=此效果是否应整张地图持续有效。
 entities.OzmasOddities/UnpauseController.placements.description.UnpauseController=若指定的 flag 为 true，则取消游戏暂停。
-entities.OzmasOddities/UnpauseController.attributes.name.flag=flag
+entities.OzmasOddities/UnpauseController.attributes.name.flag=Flag
 entities.OzmasOddities/UnpauseController.attributes.description.flag=要检查的 flag。
-entities.OzmasOddities/SkipToRetryController.placements.description.SkipToRetryController=按随机概率将「跳过过场」按钮替换为「重试」。
-entities.OzmasOddities/SkipToRetryController.attributes.description.chanceToSwap=「重试」选项出现的概率（0.05 表示 5% 的概率）。
+entities.OzmasOddities/SkipToRetryController.placements.description.SkipToRetryController=按随机概率将“跳过过场”按钮替换为“重试”。
+entities.OzmasOddities/SkipToRetryController.attributes.description.chanceToSwap=“重试”选项出现的概率（0.05 表示 5% 的概率）。
 entities.OzmasOddities/SkipToRetryController.attributes.description.flag=仅当指定的 flag 为 true 时才会替换（留空则不要求任何 flag）。
 entities.OzmasOddities/IntermittentSoundSource.placements.description.IntermittentSoundSource=以可变的间隔重复播放音效。
 triggers.OzmasOddities/CustomDashRemover.placements.description.CustomDashRemover=允许移除来自各个 Helper 的自定义冲刺。
@@ -63,7 +63,7 @@ triggers.OzmasOddities/DarknessFadeToTrigger.attributes.description.positionMode
 triggers.OzmasOddities/DarknessFadeToTrigger.attributes.name.revertOnLeave=离开时还原
 triggers.OzmasOddities/DarknessFadeToTrigger.attributes.description.revertOnLeave=离开触发器时是否应重置该值。
 triggers.OzmasOddities/FlagIfParamTrigger.placements.description.FlagIfParamTrigger=若指定参数等于指定值，则设置一个 flag。
-triggers.OzmasOddities/FlagIfParamTrigger.attributes.name.flag=flag
+triggers.OzmasOddities/FlagIfParamTrigger.attributes.name.flag=Flag
 triggers.OzmasOddities/FlagIfParamTrigger.attributes.description.flag=要设置的 flag。
 triggers.OzmasOddities/FlagIfParamTrigger.attributes.name.paramValue=参数值
 triggers.OzmasOddities/FlagIfParamTrigger.attributes.description.paramValue=音乐参数的目标值。

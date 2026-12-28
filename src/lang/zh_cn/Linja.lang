@@ -1,6 +1,6 @@
 entities.Linja/SandRefill.attributes.name.sandHeight=沙子高度
 entities.Linja/SandRefill.attributes.name.sandWidth=沙子宽度
-entities.Linja/TimerFlag.attributes.description.authorGhost=使用 `linja-copy-ghost` 命令将你的 PB 幽灵复制到剪贴板。
+entities.Linja/TimerFlag.attributes.description.authorGhost=使用 “linja-copy-ghost” 命令将你的 PB 幽灵复制到剪贴板。
 entities.Linja/TimerFlag.attributes.name.authorGhost=作者幽灵
 entities.Linja/TimerFlag.attributes.name.authorTime=作者时间
 entities.Linja/TimerFlag.attributes.name.bronzeGhost=铜牌幽灵

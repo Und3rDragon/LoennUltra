@@ -134,6 +134,7 @@ function scriptsPanel.open(script, context, runCallback, options)
             info.skipEntityTranslation = true
         elseif not info.displayName then
             info.displayName = utils.humanizeVariableName(field)
+            info._displayNameIsFallback = true
         end
 
         if localizedDescription then

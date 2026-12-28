@@ -21,5 +21,5 @@ entities.batteries/battery.attributes.name.onlyFits=仅适配
 entities.batteries/battery_gate.attributes.name.closes=激活后关闭
 entities.batteries/battery_gate.attributes.name.switchId=开关 id
 entities.batteries/battery_gate.attributes.name.vertical=垂直
-entities.batteries/battery_switch.attributes.name.alwaysFlag=始终设置 flag
+entities.batteries/battery_switch.attributes.name.alwaysFlag=始终设置 Flag
 entities.batteries/battery_switch.attributes.name.rightSide=右侧

@@ -6,4 +6,4 @@ entities.MoladanHelper/PlayerChain.attributes.description.criticalForceToBreak=�
 entities.MoladanHelper/PlayerChain.attributes.name.criticalForceForGrab=抓取临界力
 entities.MoladanHelper/PlayerChain.attributes.name.criticalForceToBreak=断裂临界力
 entities.MoladanHelper/PlayerChain.attributes.name.pullStrength=拉动强度
-entities.MoladanHelper/PuzzleLaserReceiver.attributes.name.flagName=flag 名称
+entities.MoladanHelper/PuzzleLaserReceiver.attributes.name.flagName=Flag 名称

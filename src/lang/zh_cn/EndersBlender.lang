@@ -14,6 +14,6 @@ entities.EndHelper/MultiroomWatchtower.attributes.name.modifiedInterpolation=修
 triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.activateEnterRoom=进入房间时激活
 triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.editorLayer=编辑器图层
 triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.preventDownDashRedirects=阻止下冲刺重定向
-triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.requireFlag=需要 flag
+triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.requireFlag=需要 Flag
 triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.seemlessRespawn=无缝重生
 triggers.EndHelper/GameplayTweaksOverrideTrigger.attributes.name.setToDefaultUponLeaving=离开时设为默认

@@ -20,7 +20,7 @@ layers.name.decalsBg=背景 Decal
 layers.name.entities=实体
 layers.name.triggers=触发器
 layers.name.gameplay=游戏内容
-layers.name.colorGrading=滤镜
+layers.name.colorGrading=调色滤镜
 layers.name.currentRoom=当前房间
 layers.name.allRooms=全部房间
 layers.name.bg=背景
@@ -170,7 +170,7 @@ tools.scripts.flipRoom.fields.flipContentHorizontal.name=水平翻转内容
 tools.scripts.flipRoom.fields.flipContentVertical.name=垂直翻转内容
 tools.scripts.flipRoom.fields.flipRoomHorizontal.name=水平翻转房间位置
 tools.scripts.flipRoom.fields.flipRoomVertical.name=垂直翻转房间位置
-tools.scripts.flipRoom.fields.radicalFlip.name=彻底翻转
+tools.scripts.flipRoom.fields.radicalFlip.name=同步翻转实体方向
 tools.scripts.flipRoom.fields.radicalFlip.description=同时交换实体名称中的方向（例如 spikesLeft 变为 spikesRight、spikesUp 变为 spikesDown……）。可能会破坏某些实体。
 tools.scripts.stringReplaceEntityTrigger.fields.name.name=实体或触发器类型名称
 tools.scripts.stringReplaceEntityTrigger.fields.name.description=要匹配的实体或触发器类型名称，区分大小写。
@@ -203,7 +203,7 @@ decals.attribute.x=X
 decals.attribute.y=Y
 decals.attribute.scaleX=X 缩放
 decals.attribute.scaleY=Y 缩放
-decals.attribute.texture=纹理
+decals.attribute.texture=贴图
 decals.attribute.rotation=旋转
 decals.attribute.color=颜色
 decals.attribute.depth=深度
@@ -212,7 +212,7 @@ decals.description.x=Decal 的 X 坐标。
 decals.description.y=Decal 的 Y 坐标。
 decals.description.scaleX=Decal 的水平缩放。
 decals.description.scaleY=Decal 的垂直缩放。
-decals.description.texture=Decal 的纹理路径。
+decals.description.texture=Decal 的贴图路径。
 decals.description.rotation=Decal 的旋转角度（单位：度）。
 decals.description.color=Decal 的颜色。
 decals.description.depth=Decal 的深度，决定渲染顺序。\n留空则使用该 Decal 的默认深度。\n数值越小越靠前。\n前景Decal默认深度-10500，背景Decal默认深度9000。
@@ -234,8 +234,8 @@ room.attribute.width=宽度
 room.attribute.height=高度
 room.attribute.underwater=水下世界
 room.attribute.space=太空
-room.attribute.disableDownTransition=禁用向下切板
-room.attribute.checkpoint=存档点
+room.attribute.disableDownTransition=禁用向下切换房间
+room.attribute.checkpoint=检查点
 room.attribute.dark=黑暗
 room.attribute.whisper=低语
 room.attribute.musicLayer1=音乐层 1
@@ -246,7 +246,7 @@ room.attribute.delayAltMusicFade=延迟替代音乐淡出
 room.attribute.music=音乐
 room.attribute.musicAlternative=替代音乐
 room.attribute.ambience=环境音
-room.attribute.windPattern=风向
+room.attribute.windPattern=风力模式
 room.attribute.color=房间颜色
 room.attribute.cameraOffsetX=镜头 X 偏移
 room.attribute.cameraOffsetY=镜头 Y 偏移
@@ -259,8 +259,8 @@ room.description.width=房间宽度。
 room.description.height=房间高度。
 room.description.underwater=房间是否充满水。
 room.description.space=房间是否处于太空（核心章节结尾）。
-room.description.disableDownTransition=是否禁止玩家向下切板。
-room.description.checkpoint=是否将该房间设为存档点。
+room.description.disableDownTransition=是否禁止玩家向下切换房间。
+room.description.checkpoint=是否将该房间设为检查点。
 room.description.dark=房间是否为黑暗房间。\n5a同款。
 room.description.whisper=是否启用房间背景音中的的低语。\n5a同款。
 room.description.musicLayer1=是否启用第 1 层音乐。
@@ -271,17 +271,17 @@ room.description.delayAltMusicFade=是否延迟替代音乐的淡出。
 room.description.music=房间中播放的音乐。留空则沿用上一间房的音乐。
 room.description.musicAlternative=应播放的替代音乐。
 room.description.ambience=房间中播放的环境音。留空则沿用上一间房的环境音。
-room.description.windPattern=房间中的风向模式。
+room.description.windPattern=房间的风力模式，包括风向、强度和变化方式。
 room.description.color=房间边框颜色。\n0 - 白色\n1 - 红色\n2 - 绿色\n3 - 浅蓝色\n4 - 深蓝色\n5 - 紫色\n6 - 粉色
 room.description.cameraOffsetX=镜头在房间中的全局水平偏移。
 room.description.cameraOffsetY=镜头在房间中的全局垂直偏移。
 
 # Styleground form
 style.apply.groupName=组 %s
-style.parallax.attribute.alpha=透明度
+style.parallax.attribute.alpha=不透明度
 style.parallax.attribute.color=颜色
-style.parallax.attribute.exclude=排除
-style.parallax.attribute.only=仅限
+style.parallax.attribute.exclude=排除房间
+style.parallax.attribute.only=仅在指定房间显示
 style.parallax.attribute.scrollx=X 视差
 style.parallax.attribute.scrolly=Y 视差
 style.parallax.attribute.speedx=X 速度
@@ -289,7 +289,7 @@ style.parallax.attribute.speedy=Y 速度
 style.parallax.attribute.x=X
 style.parallax.attribute.y=Y
 style.parallax.attribute.blendmode=混合模式
-style.parallax.attribute.texture=纹理
+style.parallax.attribute.texture=贴图
 style.parallax.attribute.fadeIn=淡入
 style.parallax.attribute.flipx=水平翻转
 style.parallax.attribute.flipy=垂直翻转
@@ -300,13 +300,13 @@ style.parallax.attribute.instantIn=立即淡入
 style.parallax.attribute.loopx=X 循环
 style.parallax.attribute.loopy=Y 循环
 style.parallax.attribute.fg=前景
-style.parallax.attribute.flag=flag
-style.parallax.attribute.notflag=隐藏flag
+style.parallax.attribute.flag=Flag
+style.parallax.attribute.notflag=隐藏条件 Flag
 style.parallax.attribute.tag=标签
 style.parallax.attribute.motionSmoothingHires=高分辨率
-style.parallax.description.alpha=透明度，0 为完全透明，1 为完全不透明。
+style.parallax.description.alpha=不透明度，0 为完全透明，1 为完全不透明。
 style.parallax.description.color=使用十六进制颜色代码为该背景着色。
-style.parallax.description.exclude=指定不使用该背景的房间，优先级高于“仅限”。可使用 * 通配符。
+style.parallax.description.exclude=指定隐藏该背景的房间，优先于“仅在指定房间显示”。支持 * 通配符。
 style.parallax.description.only=指定使用该背景的房间。可使用 * 通配符。
 style.parallax.description.scrollx=背景沿 X 轴的视差。
 style.parallax.description.scrolly=背景沿 Y 轴的视差。
@@ -315,35 +315,35 @@ style.parallax.description.speedy=使背景在游戏中自动沿 Y 轴移动。
 style.parallax.description.x=背景在游戏画面中显示位置的 X 坐标。
 style.parallax.description.y=背景在游戏画面中显示位置的 Y 坐标。
 style.parallax.description.blendmode=重叠背景的颜色是相加还是相乘。
-style.parallax.description.texture=背景使用的纹理。
+style.parallax.description.texture=背景使用的贴图。
 style.parallax.description.fadeIn=切入该背景时是否淡入。
 style.parallax.description.flipx=沿 X 轴翻转背景。
 style.parallax.description.flipy=沿 Y 轴翻转背景。
-style.parallax.description.fadex=高级水平淡出区域。
-style.parallax.description.fadey=高级垂直淡出区域。
+style.parallax.description.fadex=按地图水平坐标改变背景的不透明度，位置单位为像素。\n格式为“起始位置-结束位置,起始不透明度-结束不透明度”。\n例如 n500-500,1-0 表示 X 从 -500 到 500 时，不透明度从 1 降至 0。位置为负数时用 n 代替负号。\n可用半角冒号（:）分隔多个区间。
+style.parallax.description.fadey=按地图垂直坐标改变背景的不透明度，位置单位为像素。\n格式为“起始位置-结束位置,起始不透明度-结束不透明度”。\n例如 n500-500,1-0 表示 Y 从 -500 到 500 时，不透明度从 1 降至 0。位置为负数时用 n 代替负号。\n可用半角冒号（:）分隔多个区间。
 style.parallax.description.instantOut=离开该背景时是否立即淡出。
 style.parallax.description.instantIn=切入该背景时是否立即淡入。
 style.parallax.description.loopx=沿 X 轴循环背景。
 style.parallax.description.loopy=沿 Y 轴循环背景。
 style.parallax.description.fg=背景位于前景还是背景。
-style.parallax.description.flag=显示该背景所需的flag。留空则不启用flag限制。
-style.parallax.description.notflag=隐藏该背景所需的flag。留空则不启用flag限制，设置后会覆盖“flag”。
+style.parallax.description.flag=该背景仅在指定 Flag 已设置时显示。留空则不限制。
+style.parallax.description.notflag=指定 Flag 已设置时隐藏该背景。留空则不限制，填写后会覆盖 Flag 字段。
 style.parallax.description.tag=用于在代码中访问该背景的标签。
 style.parallax.description.motionSmoothingHires=[Motion Smoothing] 让该背景样式按默认大小的 1/6 渲染，以呈现高清细节。
 style.effects.default.attribute.name=名称
-style.effects.default.attribute.only=仅限
-style.effects.default.attribute.exclude=排除
+style.effects.default.attribute.only=仅在指定房间显示
+style.effects.default.attribute.exclude=排除房间
 style.effects.default.attribute.fg=前景
-style.effects.default.attribute.flag=flag
-style.effects.default.attribute.notflag=排除flag
+style.effects.default.attribute.flag=Flag
+style.effects.default.attribute.notflag=隐藏条件 Flag
 style.effects.default.attribute.tag=标签
-style.effects.default.description.name=Effect 的名称。
-style.effects.default.description.only=Effect 在哪些房间中可见。可用逗号分隔并支持通配符。
-style.effects.default.description.exclude=Effect 在哪些房间中不可见。可用逗号分隔并支持通配符。
-style.effects.default.description.fg=Effect 位于前景还是背景。
-style.effects.default.description.flag=显示该Effect 所需的flag。留空则不启用flag限制。
-style.effects.default.description.notflag=隐藏该Effect 所需的flag。留空则不启用flag限制，设置后会覆盖“flag”。
-style.effects.default.description.tag=用于在代码中访问该Effect 的标签。
+style.effects.default.description.name=特效的名称。
+style.effects.default.description.only=特效在哪些房间中可见。可用逗号分隔并支持通配符。
+style.effects.default.description.exclude=特效在哪些房间中不可见。可用逗号分隔并支持通配符。
+style.effects.default.description.fg=特效位于前景还是背景。
+style.effects.default.description.flag=该特效仅在指定 Flag 已设置时显示。留空则不限制。
+style.effects.default.description.notflag=指定 Flag 已设置时隐藏该特效。留空则不限制，填写后会覆盖 Flag 字段。
+style.effects.default.description.tag=用于在代码中访问该特效的标签。
 style.effects.tentacles.attribute.sides=方向
 style.effects.tentacles.attribute.offset=偏移
 style.effects.tentacles.attribute.color=颜色
@@ -376,8 +376,8 @@ style.effects.windSnow.description.color=雪的颜色。
 # Dependency window
 dependencies.layerItemReason=“%s”在房间“%s”的(%s, %s)处使用
 dependencies.category.metadata=元数据
-dependencies.category.parallax=视差
-dependencies.category.effect=效果
+dependencies.category.parallax=视差图层
+dependencies.category.effect=特效
 
 
 # 补充翻译
@@ -604,13 +604,16 @@ entities.bonfire.attributes.description.mode=改变篝火的状态。\n燃烧(li
 entities.booster.placements.name.green=Booster (Green)
 entities.booster.placements.name.red=Booster (Red)
 entities.booster.attributes.description.red=决定这个泡泡是绿泡泡(短距离)，还是红泡泡(长距离)。
-entities.booster.attributes.description.ch9_hub_booster=如果勾选，那么玩家将无法冲出泡泡。\n译者注：其实仅是向上、斜上运动时无法冲出，而其它方向可以。\n官图里出现在 9A 五钥面。
+# 译者注：其实仅是向上、斜上运动时无法冲出，而其它方向可以。
+# 官图里出现在 9A 五钥面。
+entities.booster.attributes.description.ch9_hub_booster=如果勾选，那么玩家将无法冲出泡泡。
 
 # Cloud
 entities.cloud.placements.name.normal=Cloud
 entities.cloud.placements.name.fragile=Cloud (Fragile)
 entities.cloud.attributes.description.fragile=决定云是否在被接触后消失。
-entities.cloud.attributes.description.small=减少云的接触面积。\n译者注：在一张图的B面，云会自动变小。
+# 译者注：在一张图的B面，云会自动变小。
+entities.cloud.attributes.description.small=减少云的接触面积。
 
 # Door
 entities.door.placements.name.wood=Door (Wood)
@@ -678,8 +681,10 @@ entities.strawberry.placements.name.normal=Strawberry
 entities.strawberry.placements.name.normal_winged=Strawberry (Winged)
 entities.strawberry.placements.name.moon=Moonberry
 entities.strawberry.attributes.description.winged=玩家冲刺时，草莓会尝试垂直飞出屏幕。
-entities.strawberry.attributes.description.checkpointID=手动指定草莓所属的存档点，用于游戏中的开始菜单和关卡选择界面显示。会覆盖 Everest 的自动草莓编号。(默认值 = -1)\n译者注：从0开始计数。
-entities.strawberry.attributes.description.order=手动指定草莓在游戏中的暂停菜单和关卡选择界面里的显示顺序。会覆盖 Everest 的自动莓编号。(默认值 = -1)\n译者注：从0开始计数。表示这是该存档点的第几个草莓。
+# 译者注：从0开始计数。
+entities.strawberry.attributes.description.checkpointID=手动指定草莓所属的检查点，用于游戏中的开始菜单和关卡选择界面显示。会覆盖 Everest 的自动草莓编号。(默认值 = -1)
+# 译者注：从0开始计数。表示这是该检查点的第几个草莓。
+entities.strawberry.attributes.description.order=手动指定草莓在游戏中的暂停菜单和关卡选择界面里的显示顺序。会覆盖 Everest 的自动莓编号。(默认值 = -1)
 entities.strawberry.attributes.description.moon=让草莓变成月莓。\n在原版游戏中与翅膀或节点不兼容。
 
 # Golden Strawberry
@@ -695,13 +700,16 @@ entities.goldenBlock.placements.name.golden_block=Golden Block
 
 # Springs
 entities.spring.placements.name.up=Spring (Up)
-entities.spring.attributes.description.playerCanUse=决定玩家能否与弹簧互动。\n译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+# 译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+entities.spring.attributes.description.playerCanUse=决定玩家能否与弹簧互动。
 
 entities.wallSpringLeft.placements.name.right=Spring (Right)
-entities.wallSpringLeft.attributes.description.playerCanUse=决定玩家能否与弹簧互动。\n译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+# 译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+entities.wallSpringLeft.attributes.description.playerCanUse=决定玩家能否与弹簧互动。
 
 entities.wallSpringRight.placements.name.left=Spring (Left)
-entities.wallSpringRight.attributes.description.playerCanUse=决定玩家能否与弹簧互动。\n译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+# 译者注： 9A 一些弹簧就取消了该属性，仅用于弹走胖头鱼。
+entities.wallSpringRight.attributes.description.playerCanUse=决定玩家能否与弹簧互动。
 
 # Spikes Up
 entities.spikesUp.placements.name.up_default=Spikes (Up, Default)
@@ -769,7 +777,8 @@ entities.hanginglamp.placements.name.hanging_lamp=Hanging Lamp
 
 # Badeline Boost
 entities.badelineBoost.placements.name.boost=Badeline Boost
-entities.badelineBoost.attributes.description.lockCamera=激活后，镜头被锁定。\n译者注：启用该属性时，玩家一旦从上移动到镜头下方，将会立马暴毙。作用类似致命区域。
+# 译者注：启用该属性时，玩家一旦从上移动到镜头下方，将会立马暴毙。作用类似致命区域。
+entities.badelineBoost.attributes.description.lockCamera=激活后，镜头被锁定。
 entities.badelineBoost.attributes.description.canSkip=若玩家位于当前位置右侧过远(100 像素)，Badeline 会移动到下一个节点位置。
 entities.badelineBoost.attributes.description.finalCh9Boost=决定最后一次上抛是否会结束关卡。\n若启用，会将玩家传送到房间 "end-granny"；若玩家持有金草莓且未启用 finalCh9GoldenBoost，则改为传送到金限房 "end-golden"。\n需要背景中存在黑洞，若黑洞位于前景则无效。
 entities.badelineBoost.attributes.description.finalCh9GoldenBoost=用于表示当前位于金限房并从该房间上抛离开。会跳过 finalCh9Boost 中的检查；若同时启用了 finalCh9Boost，则必定结束关卡。
@@ -818,7 +827,8 @@ entities.killbox.placements.name.killbox=Killbox
 
 # Tentacles
 entities.tentacles.placements.name.tentacles=Tentacles
-entities.tentacles.attributes.description.slide_until=改变玛德琳进入恐惧范围时触手后缩的距离。\n译者注：此处的恐惧范围即 fear distance 设定的范围。
+# 译者注：此处的恐惧范围即 fear distance 设定的范围。
+entities.tentacles.attributes.description.slide_until=改变玛德琳进入恐惧范围时触手后缩的距离。
 entities.tentacles.attributes.description.fear_distance=决定玛德琳需要靠近到什么距离，触手才会后缩。
 
 # Seeker
@@ -838,11 +848,13 @@ entities.playerSeeker.placements.name.player_seeker=Player Seeker
 
 # Chapter Checkpoint
 entities.checkpoint.attributes.name.bg=背景
-entities.checkpoint.attributes.description.inventory=决定从指定章节加载时玩家的物品状态。\\n 自动：沿用 Metadata 中的物品状态\\n Prologue：0 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n Default：1 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n OldSite：1 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n CH6End：2 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n TheSummit：2 次冲刺，启用果冻块，不背背包，启用地面回复冲刺\\n Core：2 次冲刺，启用果冻块，背着背包，禁用地面回复冲刺
-entities.checkpoint.attributes.description.dreaming=决定从指定章节加载时的梦境中状态。\\nAutomatic：沿用 Metadata 中的梦境中状态。
-entities.checkpoint.attributes.description.checkpointID=手动指定存档点在关卡选择界面中的排列顺序。此设置会覆盖 Everest 的自动存档点排序系统。（默认值：-1）
-entities.checkpoint.attributes.description.allowOrigin=是否允许该存档点在坐标为 (0, 0) 时由 Everest 自动设置，而不进行特殊处理。\n译者注：Everest 对位置放在 (0, 0) 的 checkpoint 有特殊处理、。勾上 Allow Origin 后就取消这种特殊处理，让它按普通存档点对待。\n特殊处理是指：Everest 遇到坐标正好在 (0, 0) 的 checkpoint 时，会把它当成默认占位，不把它当成玩家真正摆放的存档点。
-entities.checkpoint.attributes.description.bg=用作存档点背景的图片。\n填写 "9" 将自动对应完整路径 "objects/checkpoint/bg/9.png"；留空则不使用背景图片。
+entities.checkpoint.attributes.description.inventory=决定从指定章节加载时使用的玩家能力配置。\\n 自动：沿用元数据中的玩家能力配置\\n Prologue：0 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n Default：1 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n OldSite：1 次冲刺，禁用果冻块，背着背包，启用地面回复冲刺\\n CH6End：2 次冲刺，启用果冻块，背着背包，启用地面回复冲刺\\n TheSummit：2 次冲刺，启用果冻块，不背背包，启用地面回复冲刺\\n Core：2 次冲刺，启用果冻块，背着背包，禁用地面回复冲刺
+entities.checkpoint.attributes.description.dreaming=决定从指定章节加载时的梦境状态。\\nAutomatic：沿用元数据中的梦境状态。
+entities.checkpoint.attributes.description.checkpointID=手动指定检查点在关卡选择界面中的排列顺序。此设置会覆盖 Everest 的自动检查点排序系统。（默认值：-1）
+# 译者注：Everest 对位置放在 (0, 0) 的 checkpoint 有特殊处理。勾上 Allow Origin 后就取消这种特殊处理，让它按普通检查点对待。
+# 特殊处理是指：Everest 遇到坐标正好在 (0, 0) 的 checkpoint 时，会把它当成默认占位，不把它当成玩家真正摆放的检查点。
+entities.checkpoint.attributes.description.allowOrigin=勾选后，Everest 会把位于 (0, 0) 的实体当作普通检查点处理。
+entities.checkpoint.attributes.description.bg=用作检查点背景的图片。\n填写 "9" 将自动对应完整路径 "objects/checkpoint/bg/9.png"；留空则不使用背景图片。
 
 # Rotate Spinner
 entities.rotateSpinner.placements.name.blade_clockwise=Rotating Spinner (Blade, Clockwise)
@@ -883,7 +895,8 @@ entities.trackSpinner.attributes.description.star=将 Track圆刺的外观改为
 entities.towerviewer.placements.name.watchtower=Watchtower
 entities.towerviewer.placements.name.lookout=Lookout
 entities.towerviewer.placements.name.binoculars=Binoculars
-entities.towerviewer.attributes.description.summit=决定望远镜是否在最后一个节点聚焦。需要节点才能生效，否则游戏会崩溃。\译者注：7A 3000m最后一个房间的望远镜勾选了此项。
+# 译者注：7A 3000m最后一个房间的望远镜勾选了此项。
+entities.towerviewer.attributes.description.summit=决定望远镜是否在最后一个节点聚焦。需要节点才能生效，否则游戏会崩溃。
 entities.towerviewer.attributes.description.onlyY=决定望远镜是否只能垂直移动。若望远镜有节点，仍会沿节点移动。
 
 # Wall Booster
@@ -947,7 +960,7 @@ entities.cobweb.attributes.description.color=决定蜘蛛的颜色。
 # Lightbeam
 entities.lightbeam.placements.name.lightbeam=Lightbeam
 entities.lightbeam.attributes.description.rotation=决定 Lightbeam 的旋转角度。
-entities.lightbeam.attributes.description.flag=仅当指定 flag 被设置时该 Lightbeam 才显示，留空则始终显示。
+entities.lightbeam.attributes.description.flag=仅当指定 Flag 被设置时该 Lightbeam 才显示，留空则始终显示。
 
 # Theo Crystal
 entities.theoCrystal.placements.name.theo_crystal=Theo Crystal
@@ -957,12 +970,14 @@ entities.theoCrystalPedestal.placements.name.pedestal=Theo Crystal Pedestal
 
 # Torch
 entities.torch.placements.name.torch=Torch
-entities.torch.attributes.description.startLit=决定 Torch 是一开始就点亮，还是由玩家触碰才激活。\n译者注：值得一提的是在该属性被取消时，玩家激活 Torch 会获得一个带其自身id的flag。
+# 译者注：值得一提的是在该属性被取消时，玩家激活 Torch 会获得一个带其自身id的flag。
+entities.torch.attributes.description.startLit=决定 Torch 是一开始就点亮，还是由玩家触碰才激活。
 
 # Heart Door
 entities.heartGemDoor.placements.name.door=Heart Door
 entities.heartGemDoor.attributes.description.requires=决定打开心门所需的水晶之心数量。Everest会记录地图集内已收集的心。
-entities.heartGemDoor.attributes.description.startHidden=决定心门门是否初始隐藏，并在玩家靠近时轰然落下。\n落下时会摧毁 Dash Block。\n译者注：9A 的 9-4 末尾出现。
+# 译者注：9A 的 9-4 末尾出现。
+entities.heartGemDoor.attributes.description.startHidden=决定心门门是否初始隐藏，并在玩家靠近时轰然落下。\n落下时会摧毁 Dash Block。
 
 # Move Block
 entities.moveBlock.placements.name.up_steer_fast=Move Block (Up, Steerable, Fast)
@@ -1017,7 +1032,8 @@ entities.dashSwitchH.placements.name.left_mirror=Dash Switch (Left) (Temple B)
 entities.dashSwitchH.attributes.description.persistent=开关一旦被激活，便会一直保持激活状态，即使玩家死亡也不会重置。
 entities.dashSwitchH.attributes.description.sprite=更改 Dash Switch 的外观。
 entities.dashSwitchH.attributes.description.leftSide=将开关实体水平翻转，使其能够贴附在朝右的一侧墙面上。
-entities.dashSwitchH.attributes.description.allGates=决定开关是否开启所有 Temple Gate，而非仅开启距离最近的一扇。\n译者注：这里仅仅针对房间内的 Temple Gate。
+# 译者注：这里仅仅针对房间内的 Temple Gate。
+entities.dashSwitchH.attributes.description.allGates=决定开关是否开启所有 Temple Gate，而非仅开启距离最近的一扇。
 
 # Dash Switch Vertical
 entities.dashSwitchV.placements.name.up_default=Dash Switch (Up) (Temple A)
@@ -1027,7 +1043,8 @@ entities.dashSwitchV.placements.name.down_mirror=Dash Switch (Down) (Temple B)
 entities.dashSwitchV.attributes.description.persistent=开关一旦被激活，便会一直保持激活状态，即使玩家死亡也不会重置。
 entities.dashSwitchV.attributes.description.sprite=更改 Dash Switch 的外观。
 entities.dashSwitchV.attributes.description.ceiling=将开关实体垂直翻转，使其能够贴附在天花板上。
-entities.dashSwitchV.attributes.description.allGates=决定开关是否开启所有 Temple Gate，而非仅开启距离最近的一扇。\n译者注：这里仅仅针对房间内的 Temple Gate。
+# 译者注：这里仅仅针对房间内的 Temple Gate。
+entities.dashSwitchV.attributes.description.allGates=决定开关是否开启所有 Temple Gate，而非仅开启距离最近的一扇。
 
 # Memorial
 entities.memorial.attributes.description.dreaming=将纪念碑的文字切换为 2A 梦境中的文本。
@@ -1058,7 +1075,7 @@ entities.everest/npc.attributes.description.endLevel=决定完成对话后是否
 entities.everest/npc.attributes.description.approachWhenTalking=决定对话时玛德琳是否会主动走向 NPC。
 entities.everest/npc.attributes.description.spriteRate=设置 NPC 贴图的动画播放速度。
 entities.everest/npc.attributes.description.approachDistance=接近时玛德琳应在距离NPC多远时停下。
-entities.everest/npc.attributes.description.sprite=指定 NPC 使用的贴图。\n`player/idle` 将对应完整路径 `Graphics/Atlases/Gameplay/characters/player/idle00`，并根据匹配文件的数量，依次循环播放 `00`、`01`、`02`……等贴图。
+entities.everest/npc.attributes.description.sprite=指定 NPC 使用的贴图。\n“player/idle” 将对应完整路径 “Graphics/Atlases/Gameplay/characters/player/idle00”，并根据匹配文件的数量，依次循环播放 “00”、“01”、“02”……等贴图。
 
 # Slider
 entities.slider.placements.name.clockwise=Slider (Clockwise)
@@ -1136,7 +1153,9 @@ entities.lamp.attributes.description.broken=将路灯的外观设置为损坏状
 
 # Falling Block
 entities.fallingBlock.placements.name.falling_block=Falling Block
-entities.fallingBlock.attributes.description.climbFall=延迟一段时间后，掉落块才会真正开始下落，直到碰到另一个方块为止。\n译者注：此处不一定是碰到所谓"方块”才停止。碰到顶部有碰撞箱的实体依然会停止。\n值得一提的是对于 Dash Block，掉落块会直接砸碎它。
+# 译者注：此处不一定是碰到所谓"方块”才停止。碰到顶部有碰撞箱的实体依然会停止。
+# 值得一提的是对于 Dash Block，掉落块会直接砸碎它。
+entities.fallingBlock.attributes.description.climbFall=延迟一段时间后，掉落块才会真正开始下落，直到碰到另一个方块为止。
 entities.fallingBlock.attributes.description.tiletype=更改掉落块的外观。
 entities.fallingBlock.attributes.description.behind=决定掉落块是否显示在更靠后的深度。
 
@@ -1158,7 +1177,8 @@ entities.dashBlock.placements.name.dash_block=Dash Block
 entities.dashBlock.attributes.description.canDash=玩家能否通过冲刺撞碎该方块。
 entities.dashBlock.attributes.description.blendin=让 Dash Block 与它接触的墙融为一体，使其不那么显眼。
 entities.dashBlock.attributes.description.tiletype=决定 Dash Block 的外观。
-entities.dashBlock.attributes.description.permanent=一旦被破坏，方块将保持破坏状态，即使玩家死亡也不会重置。\n译者注：值得一提的是在该状态下，Dash Block被破坏会给玩家一个带其自身id的flag。
+# 译者注：值得一提的是在该状态下，Dash Block被破坏会给玩家一个带其自身id的flag。
+entities.dashBlock.attributes.description.permanent=一旦被破坏，方块将保持破坏状态，即使玩家死亡也不会重置。
 
 # Exit Block
 entities.exitBlock.placements.name.exit_block=Exit Block
@@ -1237,7 +1257,8 @@ entities.everest/customBirdTutorial.attributes.description.onlyOnce=决定鸟在
 
 # Gondola
 entities.gondola.placements.name.gondola=Gondola
-entities.gondola.attributes.description.active=决定缆车是否处于激活状态。若处于激活状态，缆车将生成于实体基准位置；否则将生成于节点所在位置。\n译者注：换句话说，如果激活，缆车的初始位置类似 4A 结尾；如果不激活，缆车的初始位置类似 5A 开头。
+# 译者注：换句话说，如果激活，缆车的初始位置类似 4A 结尾；如果不激活，缆车的初始位置类似 5A 开头。
+entities.gondola.attributes.description.active=决定缆车是否处于激活状态。若处于激活状态，缆车将生成于实体基准位置；否则将生成于节点所在位置。
 
 # Intro Car
 entities.introCar.placements.name.intro_car=Intro Car
@@ -1286,7 +1307,8 @@ entities.crushBlock.placements.name.both=Kevin (Both)
 entities.crushBlock.placements.name.vertical=Kevin (Vertical)
 entities.crushBlock.placements.name.horizontal=Kevin (Horizontal)
 entities.crushBlock.attributes.description.axes=设置 Kevin 哪些面可以通过冲刺触发。 
-entities.crushBlock.attributes.description.chillout=决定 Kevin 是否带有大笑脸，并在被触发移动后进入疲惫状态。\n译者注：这种 Kevin 在接近终点时会逐渐减速，并且不会返回。处于这种疲惫状态的 Kevin 在 6A 有出现。
+# 译者注：这种 Kevin 在接近终点时会逐渐减速，并且不会返回。处于这种疲惫状态的 Kevin 在 6A 有出现。
+entities.crushBlock.attributes.description.chillout=决定 Kevin 是否带有大笑脸，并在被触发移动后进入疲惫状态。
 
 # Waterfall
 entities.waterfall.placements.name.waterfall=Waterfall
@@ -1302,10 +1324,12 @@ entities.soundSource.attributes.description.sound=将要播放的音效事件。
 
 # Summit Background Manager
 entities.SummitBackgroundManager.placements.name.manager=Summit Background Manager
-entities.SummitBackgroundManager.attributes.description.dark=决定背景是否使用深色版本。\n译者注：指 9A 开场中奶奶去世那一幕上升过程中的背景。
+# 译者注：指 9A 开场中奶奶去世那一幕上升过程中的背景。
+entities.SummitBackgroundManager.attributes.description.dark=决定背景是否使用深色版本。
 entities.SummitBackgroundManager.attributes.description.cutscene=指定要播放的过场对话的 Dialog Key。留空则不播放过场对话。
 entities.SummitBackgroundManager.attributes.description.index=设置上升过程中显示的文本索引。-1 表示不显示文本。
-entities.SummitBackgroundManager.attributes.description.intro_launch=用于类似山顶开场的首次上升，不会触发过场对话。\n译者注：用于 7A 开场，此时玛德琳会直接飞上来。
+# 译者注：用于 7A 开场，此时玛德琳会直接飞上来。
+entities.SummitBackgroundManager.attributes.description.intro_launch=用于类似山顶开场的首次上升，不会触发过场对话。
 entities.SummitBackgroundManager.attributes.description.ambience=设置环境音效。
 
 # Cutscene Node
@@ -1389,7 +1413,7 @@ entities.floatySpaceBlock.attributes.description.disableSpawnOffset=该月亮块
 
 # Playback Tutorial
 entities.playbackTutorial.placements.name.playback=Ghost Player Playback
-entities.playbackTutorial.attributes.description.tutorial=决定播放哪个残影教程。\n文件名相对于 `Tutorials` 文件夹，且不含 .bin 扩展名。
+entities.playbackTutorial.attributes.description.tutorial=决定播放哪个残影教程。\n文件名相对于 “Tutorials” 文件夹，且不含 .bin 扩展名。
 
 # Playback Tutorial
 entities.playbackBillboard.placements.name.playback_billboard=Playback Billboard
@@ -1419,7 +1443,8 @@ entities.dreamHeartGem.placements.name.crystal_heart=Crystal Heart (Dream)
 entities.lightning.placements.name.lightning=Lightning
 entities.lightning.placements.name.electricity=Electricity
 entities.lightning.attributes.description.moveTime=设置电网从基准位置移动到节点位置所需的时间。
-entities.lightning.attributes.description.perLevel=决定该电网是否忽略设置了 flag 属性的电箱所设定的全局禁用标志。\n译者注：换句话说，就是给电网上来免死金牌，别的房间里的电箱随便被怎么撞烂都不会让这个电网消失。
+# 译者注：换句话说，就是给电网上来免死金牌，别的房间里的电箱随便被怎么撞烂都不会让这个电网消失。
+entities.lightning.attributes.description.perLevel=决定该电网是否忽略设置了 flag 属性的电箱所设定的全局禁用标志。
 
 # Fling Bird
 entities.flingBird.placements.name.fling_bird=Fling Bird
@@ -1488,13 +1513,27 @@ triggers.cameraAdvanceTargetTrigger.attributes.description.positionModeX=设置�
 triggers.cameraAdvanceTargetTrigger.attributes.description.positionModeY=设置镜头在垂直方向上的渐变方向。
 triggers.cameraAdvanceTargetTrigger.attributes.description.xOnly=决定触发器是否仅在水平方向上生效。
 triggers.cameraAdvanceTargetTrigger.attributes.description.yOnly=决定触发器是否仅在垂直方向上生效。
-triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthX=设置水平方向上的线性插值强度。\n译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。\n数值越大，镜头越倾向于跟随并锁定目标位置。\n\n0：镜头完全不向目标节点移动。\n0.5：镜头向目标节点移动一部分。\n1：镜头完全锁定在目标节点的位置。
-triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthY=设置垂直方向上的线性插值强度。\n译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。\n数值越大，镜头越倾向于跟随并锁定目标位置。\n\n0：镜头完全不向目标节点移动。\n0.5：镜头向目标节点移动一部分。\n1：镜头完全锁定在目标节点的位置。
+# 译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。
+# 数值越大，镜头越倾向于跟随并锁定目标位置。
+#
+# 0：镜头完全不向目标节点移动。
+# 0.5：镜头向目标节点移动一部分。
+# 1：镜头完全锁定在目标节点的位置。
+triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthX=设置水平方向上的线性插值强度。
+# 译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。
+# 数值越大，镜头越倾向于跟随并锁定目标位置。
+#
+# 0：镜头完全不向目标节点移动。
+# 0.5：镜头向目标节点移动一部分。
+# 1：镜头完全锁定在目标节点的位置。
+triggers.cameraAdvanceTargetTrigger.attributes.description.lerpStrengthY=设置垂直方向上的线性插值强度。
 
 # Camera Offset
 triggers.cameraOffsetTrigger.placements.name.camera_offset=Camera Offset
-triggers.cameraOffsetTrigger.attributes.description.cameraX=在X轴上偏移玩家镜头。\n译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
-triggers.cameraOffsetTrigger.attributes.description.cameraY=在Y轴上偏移玩家镜头。\n译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+# 译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
+triggers.cameraOffsetTrigger.attributes.description.cameraX=在X轴上偏移玩家镜头。
+# 译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+triggers.cameraOffsetTrigger.attributes.description.cameraY=在Y轴上偏移玩家镜头。
 triggers.cameraOffsetTrigger.attributes.description.xOnly=设置镜头是否仅在 X 轴上锁定。
 triggers.cameraOffsetTrigger.attributes.description.yOnly=设置镜头是否仅在 Y 轴上锁定。
 
@@ -1503,8 +1542,14 @@ triggers.cameraTargetTrigger.placements.name.camera_target=Camera Target
 triggers.cameraTargetTrigger.attributes.description.positionMode=设置镜头位置的移动方向。
 triggers.cameraTargetTrigger.attributes.description.yOnly=设置镜头是否仅在 Y 轴上锁定。
 triggers.cameraTargetTrigger.attributes.description.xOnly=设置镜头是否仅在 X 轴上锁定。
-triggers.cameraTargetTrigger.attributes.description.lerpStrength=设置触发器激活后的线性插值强度。\n译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。\n数值越大，镜头越倾向于跟随并锁定目标位置。\n\n0：镜头完全不向目标节点移动。\n0.5：镜头向目标节点移动一部分。\n1：镜头完全锁定在目标节点的位置。
-triggers.cameraTargetTrigger.attributes.description.deleteFlag=设置用于停用该触发器的 flag。留空则不使用此功能。Camera Target 停用时，若玩家仍处于触发区域内，镜头不会重置。\n若玩家在该 flag 已设置的情况下进入房间，Camera Target 将无法再次激活。但如果触发器是在玩家处于房间内时先启用、后停用的，玩家仍然可以再次激活它。
+# 译者注：线性插值强度是控制镜头向目标位置移动的程度的参数。
+# 数值越大，镜头越倾向于跟随并锁定目标位置。
+#
+# 0：镜头完全不向目标节点移动。
+# 0.5：镜头向目标节点移动一部分。
+# 1：镜头完全锁定在目标节点的位置。
+triggers.cameraTargetTrigger.attributes.description.lerpStrength=设置触发器激活后的线性插值强度。
+triggers.cameraTargetTrigger.attributes.description.deleteFlag=设置用于停用该触发器的 Flag。留空则不使用此功能。Camera Target 停用时，若玩家仍处于触发区域内，镜头不会重置。\n若玩家在该 Flag 已设置的情况下进入房间，Camera Target 将无法再次激活。但如果触发器是在玩家处于房间内时先启用、后停用的，玩家仍然可以再次激活它。
 
 # Change Respawn
 triggers.changeRespawnTrigger.placements.name.change_respawn=Change Respawn
@@ -1518,7 +1563,8 @@ triggers.creditsTrigger.attributes.description.event=将要触发的事件。
 
 # Detach Followers
 triggers.detachFollowersTrigger.placements.name.detach_followers=Detach Followers
-triggers.detachFollowersTrigger.attributes.description.global=跟随你的实体是否应获得global而非persistent标签。\n译者注：跟随你的实体即金草莓、钥匙、草莓等等。追逐你的 Badeline 并不算。
+# 译者注：跟随你的实体即金草莓、钥匙、草莓等等。追逐你的 Badeline 并不算。
+triggers.detachFollowersTrigger.attributes.description.global=跟随你的实体是否应获得global而非persistent标签。
 
 # Event
 triggers.eventTrigger.placements.name.event=Event
@@ -1534,7 +1580,7 @@ triggers.everest/activateDreamBlocksTrigger.attributes.description.fastAnimation
 
 # Change Inventory (Everest)
 triggers.everest/changeInventoryTrigger.placements.name.change_inventory=Change Inventory
-triggers.everest/changeInventoryTrigger.attributes.description.inventory=玩家进入触发器时设定的 Inventory。
+triggers.everest/changeInventoryTrigger.attributes.description.inventory=玩家进入触发器时使用的能力配置。
 
 # Complete Area (Everest)
 triggers.everest/completeAreaTrigger.placements.name.complete_area=Complete Area
@@ -1542,7 +1588,8 @@ triggers.everest/completeAreaTrigger.placements.name.complete_area=Complete Area
 # Core Mode (Everest)
 triggers.everest/coreModeTrigger.placements.name.core_mode=Core Mode
 triggers.everest/coreModeTrigger.attributes.description.mode=进入触发器时设置的核心模式。
-triggers.everest/coreModeTrigger.attributes.description.playEffects=切换模式时触发器是否播放闪光特效。\n译者注：光敏模式下无效。
+# 译者注：光敏模式下无效。
+triggers.everest/coreModeTrigger.attributes.description.playEffects=切换模式时触发器是否播放闪光特效。
 
 # Crystal Shatter (Everest)
 triggers.everest/crystalShatterTrigger.placements.name.crystal_shatter=Crystal Shatter
@@ -1550,7 +1597,8 @@ triggers.everest/crystalShatterTrigger.attributes.description.mode=触发器是�
 
 # Custom Bird Tutorial (Everest)
 triggers.everest/customBirdTutorialTrigger.placements.name.custom_bird_tutorial=Custom Bird Tutorial
-triggers.everest/customBirdTutorialTrigger.attributes.description.birdId=触发器影响哪只鸟。\n译者注：和鸟 ID 配套。
+# 译者注：和鸟 ID 配套。
+triggers.everest/customBirdTutorialTrigger.attributes.description.birdId=触发器影响哪只鸟。
 triggers.everest/customBirdTutorialTrigger.attributes.description.showTutorial=勾选时，目标鸟会显示对话气泡；不勾选时，鸟会飞走。
 
 # Dialog Cutscene (Everest)
@@ -1558,7 +1606,9 @@ triggers.everest/dialogTrigger.placements.name.dialog=Dialog Cutscene
 triggers.everest/dialogTrigger.attributes.description.onlyOnce=决定该对话是否只能触发一次。
 triggers.everest/dialogTrigger.attributes.description.dialogId=指定用于这段对话的 Dialog Key。
 triggers.everest/dialogTrigger.attributes.description.endLevel=决定对话结束后是否同时结束当前关卡。
-triggers.everest/dialogTrigger.attributes.description.deathCount=设置激活对话触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。\n译者注：类似官图在 9A 9-9 中死够一定次数触发对话的效果。\n判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+# 译者注：类似官图在 9A 9-9 中死够一定次数触发对话的效果。
+# 判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+triggers.everest/dialogTrigger.attributes.description.deathCount=设置激活对话触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。
 
 # Flag (Everest)
 triggers.everest/flagTrigger.placements.name.flag=Flag
@@ -1566,7 +1616,8 @@ triggers.everest/flagTrigger.attributes.description.state=设置 Flag 的值。
 triggers.everest/flagTrigger.attributes.description.flag=指定要修改的 Flag 名称。
 triggers.everest/flagTrigger.attributes.description.only_once=决定该触发器是否只能生效一次。
 triggers.everest/flagTrigger.attributes.description.mode=设置触发器的激活方式。
-triggers.everest/flagTrigger.attributes.description.death_count=设置激活 Flag 触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。\n译者注：判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+# 译者注：判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+triggers.everest/flagTrigger.attributes.description.death_count=设置激活 Flag 触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。
 
 # Lava Blocker (Everest)
 triggers.everest/lavaBlockerTrigger.placements.name.lava_blocker=Lava Blocker
@@ -1574,7 +1625,8 @@ triggers.everest/lavaBlockerTrigger.attributes.description.canReenter=离开并�
 
 # Music Layer (Everest)
 triggers.everest/musicLayerTrigger.placements.name.music_layer=Music Layer
-triggers.everest/musicLayerTrigger.attributes.description.layers=设置该触发器要更改的音乐层，以逗号分隔。\n译者注：例如 1,3,4。
+# 译者注：例如 1,3,4。
+triggers.everest/musicLayerTrigger.attributes.description.layers=设置该触发器要更改的音乐层，以逗号分隔。
 triggers.everest/musicLayerTrigger.attributes.description.enable=决定是否启用指定的音乐层。关闭此选项则禁用这些音乐层。
 
 # Teleport (Everest)
@@ -1582,18 +1634,24 @@ triggers.everest/teleportTrigger.placements.name.teleport_trigger=Teleport
 triggers.everest/teleportTrigger.attributes.name.nextLevel=目标房间
 triggers.everest/teleportTrigger.attributes.description.nextLevel=指定传送的目标房间。
 triggers.everest/teleportTrigger.attributes.description.introType=设置传送后使用的入场方式。
-triggers.everest/teleportTrigger.attributes.description.nearestSpawnX=设置用于查找最近重生点的 X 坐标。\译者注：这里并不是直接指定玩家的传送坐标，而是用于寻找距离该坐标最近的重生点。
-triggers.everest/teleportTrigger.attributes.description.nearestSpawnY=设置用于查找最近重生点的 Y 坐标。\译者注：这里并不是直接指定玩家的传送坐标，而是用于寻找距离该坐标最近的重生点。
+# 译者注：这里并不是直接指定玩家的传送坐标，而是用于寻找距离该坐标最近的重生点。
+triggers.everest/teleportTrigger.attributes.description.nearestSpawnX=设置用于查找最近重生点的 X 坐标。
+# 译者注：这里并不是直接指定玩家的传送坐标，而是用于寻找距离该坐标最近的重生点。
+triggers.everest/teleportTrigger.attributes.description.nearestSpawnY=设置用于查找最近重生点的 Y 坐标。
 triggers.everest/teleportTrigger.attributes.description.useDefaultSpawn=决定是否使用房间的默认重生点，而非根据指定坐标选择最近的重生点。
 triggers.everest/teleportTrigger.attributes.description.onlyOnce=决定该触发器是否只能执行一次传送。
 triggers.everest/teleportTrigger.attributes.description.flag=设置触发器执行传送所需的 Flag。留空则无条件传送。
 
 # Smooth Camera Offset (Everest)
 triggers.everest/smoothCameraOffsetTrigger.placements.name.smooth_camera=Smooth Camera Offset
-triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetXFrom=设置镜头 X 轴偏移量的起始值。\n译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
-triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetXTo=设置镜头 X 轴偏移量的结束值。\n译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
-triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetYFrom=设置镜头 Y 轴偏移量的起始值。\n译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
-triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetYTo=设置镜头 Y 轴偏移量的结束值。\n译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+# 译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
+triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetXFrom=设置镜头 X 轴偏移量的起始值。
+# 译者注：X 轴偏移设为 1 大约相当于 6 格（48 px）。
+triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetXTo=设置镜头 X 轴偏移量的结束值。
+# 译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetYFrom=设置镜头 Y 轴偏移量的起始值。
+# 译者注：Y 轴偏移设为 1 大约相当于 4 格（32 px）。
+triggers.everest/smoothCameraOffsetTrigger.attributes.description.offsetYTo=设置镜头 Y 轴偏移量的结束值。
 triggers.everest/smoothCameraOffsetTrigger.attributes.description.positionMode=根据玩家位置，决定镜头偏移量沿哪个方向渐变。
 triggers.everest/smoothCameraOffsetTrigger.attributes.description.onlyOnce=启用此选项后，玩家首次离开触发区域时，该触发器将被禁用。
 triggers.everest/smoothCameraOffsetTrigger.attributes.description.xOnly=决定是否仅更新水平方向的镜头偏移量，并保持当前垂直偏移量不变。
@@ -1625,7 +1683,8 @@ triggers.minitextboxTrigger.placements.name.mini_text_box=Mini Textbox
 triggers.minitextboxTrigger.attributes.description.only_once=决定该小对话是否只能触发一次。
 triggers.minitextboxTrigger.attributes.description.mode=设置 Mini Textbox 的触发方式。
 triggers.minitextboxTrigger.attributes.description.dialog_id=指定用于小对话的 Dialog Key。
-triggers.minitextboxTrigger.attributes.description.death_count=设置激活 Mini Textbox 触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。\n译者注：判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+# 译者注：判断依据是房间内死亡数，而不是关卡内或全局死亡数。
+triggers.minitextboxTrigger.attributes.description.death_count=设置激活 Mini Textbox 触发器所需的精确死亡次数。设为 -1 则不限制死亡次数，始终满足触发条件。
 
 # Moon Glitch Background
 triggers.moonGlitchBackgroundTrigger.placements.name.moon_glitch_background=Moon Glitch Background
@@ -1716,7 +1775,7 @@ entities.npc.attributes.description.flipY=将 NPC 的贴图垂直翻转。
 entities.npc.attributes.description.indicatorOffsetX=设置聊天图标在 X 轴方向上的偏移量。
 entities.npc.attributes.description.indicatorOffsetY=设置聊天图标在 Y 轴方向上的偏移量。
 entities.npc.attributes.description.onlyOnce=决定该对话是否只能完成一次。
-entities.npc.attributes.description.sprite=指定 NPC 使用的贴图。`player/idle` 将对应完整路径 `Graphics/Atlases/Gameplay/characters/player/idle00`，并根据匹配文件的数量，依次循环播放 `00`、`01`、`02`……等贴图。
+entities.npc.attributes.description.sprite=指定 NPC 使用的贴图。“player/idle” 将对应完整路径 “Graphics/Atlases/Gameplay/characters/player/idle00”，并根据匹配文件的数量，依次循环播放 “00”、“01”、“02”……等贴图。
 entities.npc.attributes.description.spriteRate=设置贴图的动画播放速度。
 
 # Star Climb Controller
@@ -1852,8 +1911,8 @@ entities.movingPlatform.placements.keywords.default=移动平台（默认）,移
 entities.movingPlatform.placements.keywords.cliffside=移动平台（山脊）,移动平台
 entities.sinkingPlatform.placements.keywords.default=下沉平台（默认）,下沉平台
 entities.sinkingPlatform.placements.keywords.cliffside=下沉平台（山脊）,下沉平台
-entities.crumbleBlock.placements.keywords.default=碎裂块（默认）,碎裂块,灰砖,豆腐块
-entities.crumbleBlock.placements.keywords.cliffside=碎裂块（山脊）,碎裂块,灰砖,豆腐块
+entities.crumbleBlock.placements.keywords.default=碎裂块（默认）,碎裂块,灰砖
+entities.crumbleBlock.placements.keywords.cliffside=碎裂块（山脊）,碎裂块,灰砖
 entities.fakeBlock.placements.keywords.fake_block=假块
 entities.glassBlock.placements.keywords.glass_block=玻璃块
 entities.kevins_pc.placements.keywords.kevins_pc=Kevin 的电脑
@@ -2028,9 +2087,9 @@ triggers.everest/ambienceVolumeTrigger.placements.keywords.ambience_volume=环�
 triggers.birdPathTrigger.placements.keywords.bird_path=鸟路径
 triggers.blackholeStrength.placements.keywords.black_hole_strength=黑洞强度
 triggers.bloomFadeTrigger.placements.keywords.bloom_fade=泛光淡出
-triggers.cameraAdvanceTargetTrigger.placements.keywords.camera_advance_target=相机推进目标
-triggers.cameraOffsetTrigger.placements.keywords.camera_offset=相机偏移
-triggers.cameraTargetTrigger.placements.keywords.camera_target=相机目标
+triggers.cameraAdvanceTargetTrigger.placements.keywords.camera_advance_target=镜头推进目标
+triggers.cameraOffsetTrigger.placements.keywords.camera_offset=镜头偏移
+triggers.cameraTargetTrigger.placements.keywords.camera_target=镜头目标
 triggers.changeRespawnTrigger.placements.keywords.change_respawn=更改重生点
 triggers.checkpointBlockerTrigger.placements.keywords.checkpoint_blocker=检查点阻挡
 triggers.creditsTrigger.placements.keywords.credits=制作名单
@@ -2038,17 +2097,17 @@ triggers.detachFollowersTrigger.placements.keywords.detach_followers=解除跟�
 triggers.eventTrigger.placements.keywords.event=事件
 triggers.everest/activateDreamBlocksTrigger.placements.keywords.activate_dream_blocks=激活果冻块
 triggers.everest/activateDreamBlocksTrigger.placements.keywords.activate_space_jam=激活太空果冻
-triggers.everest/changeInventoryTrigger.placements.keywords.change_inventory=更改背包
+triggers.everest/changeInventoryTrigger.placements.keywords.change_inventory=更改玩家能力配置
 triggers.everest/completeAreaTrigger.placements.keywords.complete_area=完成区域
 triggers.everest/coreModeTrigger.placements.keywords.core_mode=核心模式
 triggers.everest/crystalShatterTrigger.placements.keywords.crystal_shatter=水晶破碎
 triggers.everest/customBirdTutorialTrigger.placements.keywords.custom_bird_tutorial=自定义教学鸟
 triggers.everest/dialogTrigger.placements.keywords.dialog=对话过场
-triggers.everest/flagTrigger.placements.keywords.flag=标志
+triggers.everest/flagTrigger.placements.keywords.flag=Flag,标志
 triggers.everest/lavaBlockerTrigger.placements.keywords.lava_blocker=岩浆阻挡
 triggers.everest/musicLayerTrigger.placements.keywords.music_layer=音乐层
 triggers.everest/teleportTrigger.placements.keywords.teleport_trigger=传送
-triggers.everest/smoothCameraOffsetTrigger.placements.keywords.smooth_camera=平滑相机偏移
+triggers.everest/smoothCameraOffsetTrigger.placements.keywords.smooth_camera=平滑镜头偏移
 triggers.everest/CustomHeightDisplayTrigger.placements.keywords.custom_height_display=自定义高度显示
 triggers.goldenBerryCollectTrigger.placements.keywords.golden_berry_collection=金草莓收集
 triggers.lightFadeTrigger.placements.keywords.light_fade=光照淡出
@@ -2066,7 +2125,7 @@ triggers.rumbleTrigger.placements.keywords.rumble=震屏
 triggers.spawnFacingTrigger.placements.keywords.spawn_facing=出生朝向
 triggers.stopBoostTrigger.placements.keywords.stop_boost=停止加速
 triggers.windAttackTrigger.placements.keywords.wind_attack=雪球
-triggers.windTrigger.placements.keywords.wind=风模式
+triggers.windTrigger.placements.keywords.wind=风力模式
 entities.ShroomHelper/CrumbleBlockOnTouch.placements.keywords.crumble_block_on_touch=一碰就碎豆腐块,豆腐块
 entities.FancyTileEntities/FancyCrumbleWallOnRumble.placements.keywords.crumble_wall=Fancy 豆腐块,美化豆腐块
 entities.ChroniaHelper/CornerBoostBlock.placements.keywords.CornerBoostBlock=CB 块,抓角加速块
@@ -2106,19 +2165,19 @@ entities.spring.attributes.name.playerCanUse=玩家可用
 entities.wallSpringLeft.attributes.name.playerCanUse=玩家可用
 entities.wallSpringRight.attributes.name.playerCanUse=玩家可用
 entities.spikesUp.attributes.name.type=类型
-entities.spikesUp.attributes.name.attachToSolid=附着实心
+entities.spikesUp.attributes.name.attachToSolid=附着到实体块
 entities.spikesRight.attributes.name.type=类型
-entities.spikesRight.attributes.name.attachToSolid=附着实心
+entities.spikesRight.attributes.name.attachToSolid=附着到实体块
 entities.spikesDown.attributes.name.type=类型
-entities.spikesDown.attributes.name.attachToSolid=附着实心
+entities.spikesDown.attributes.name.attachToSolid=附着到实体块
 entities.spikesLeft.attributes.name.type=类型
-entities.spikesLeft.attributes.name.attachToSolid=附着实心
+entities.spikesLeft.attributes.name.attachToSolid=附着到实体块
 entities.dreamBlock.attributes.name.fastMoving=快速移动
 entities.dreamBlock.attributes.name.oneUse=一次性
 entities.dreamBlock.attributes.name.below=背景层
 entities.badelineBoost.attributes.name.lockCamera=锁定镜头
 entities.badelineBoost.attributes.name.canSkip=可跳过
-entities.badelineBoost.attributes.name.finalCh9Boost=终章上抛
+entities.badelineBoost.attributes.name.finalCh9Boost=第九章结尾加速
 entities.badelineBoost.attributes.name.finalCh9GoldenBoost=金限上抛
 entities.badelineBoost.attributes.name.finalCh9Dialog=终章对话
 entities.finalBoss.attributes.name.startHit=受击后攻击
@@ -2135,14 +2194,14 @@ entities.tentacles.attributes.name.slide_until=滑动至
 entities.tentacles.attributes.name.fear_distance=恐惧距离
 entities.seekerStatue.attributes.name.hatch=孵化
 entities.seekerBarrier.attributes.name.allowStaticMovers=允许静态移动器
-entities.checkpoint.attributes.name.inventory=物品状态
-entities.checkpoint.attributes.name.dreaming=梦境中
+entities.checkpoint.attributes.name.inventory=玩家能力配置
+entities.checkpoint.attributes.name.dreaming=梦境状态
 entities.checkpoint.attributes.name.checkpointID=检查点 ID
-entities.checkpoint.attributes.name.allowOrigin=允许原点
+entities.checkpoint.attributes.name.allowOrigin=允许放置在原点
 entities.rotateSpinner.attributes.name.clockwise=顺时针
 entities.rotateSpinner.attributes.name.dust=煤球
 entities.rotateSpinner.attributes.name.star=星星
-entities.spinner.attributes.name.attachToSolid=附着实心
+entities.spinner.attributes.name.attachToSolid=附着到实体块
 entities.trackSpinner.attributes.name.speed=速度
 entities.trackSpinner.attributes.name.startCenter=从中心开始
 entities.trackSpinner.attributes.name.dust=煤球
@@ -2162,25 +2221,25 @@ entities.fakeBlock.attributes.name.playTransitionReveal=播放揭示转场
 entities.glassBlock.attributes.name.sinks=下沉
 entities.cobweb.attributes.name.color=颜色
 entities.lightbeam.attributes.name.rotation=旋转角度
-entities.lightbeam.attributes.name.flag=flag
+entities.lightbeam.attributes.name.flag=Flag
 entities.torch.attributes.name.startLit=初始点亮
 entities.heartGemDoor.attributes.name.requires=所需心数
 entities.heartGemDoor.attributes.name.startHidden=初始隐藏
 entities.moveBlock.attributes.name.canSteer=可操控
 entities.moveBlock.attributes.name.fast=快速
 entities.moveBlock.attributes.name.direction=方向
-entities.switchGate.attributes.name.persistent=持久化
+entities.switchGate.attributes.name.persistent=死亡后保留
 entities.switchGate.attributes.name.sprite=贴图
 entities.cliffside_flag.attributes.name.index=序号
-entities.dashSwitchH.attributes.name.persistent=持久化
+entities.dashSwitchH.attributes.name.persistent=死亡后保留
 entities.dashSwitchH.attributes.name.sprite=贴图
 entities.dashSwitchH.attributes.name.leftSide=左侧贴附
 entities.dashSwitchH.attributes.name.allGates=所有神庙门
-entities.dashSwitchV.attributes.name.persistent=持久化
+entities.dashSwitchV.attributes.name.persistent=死亡后保留
 entities.dashSwitchV.attributes.name.sprite=贴图
 entities.dashSwitchV.attributes.name.ceiling=天花板
 entities.dashSwitchV.attributes.name.allGates=所有神庙门
-entities.memorial.attributes.name.dreaming=梦境中
+entities.memorial.attributes.name.dreaming=梦境状态
 entities.water.attributes.name.hasBottom=有底部
 entities.npc.attributes.name.npc=NPC
 entities.slider.attributes.name.clockwise=顺时针
@@ -2201,7 +2260,7 @@ entities.fakeWall.attributes.name.tiletype=砖块类型
 entities.spinner.attributes.name.color=颜色
 entities.spinner.attributes.name.dust=煤球
 entities.introCrusher.attributes.name.tiletype=砖块类型
-entities.introCrusher.attributes.name.flags=flags
+entities.introCrusher.attributes.name.flags=Flag 列表
 entities.dashBlock.attributes.name.canDash=可冲刺破坏
 entities.dashBlock.attributes.name.blendin=融入
 entities.dashBlock.attributes.name.tiletype=砖块类型
@@ -2226,10 +2285,10 @@ entities.gondola.attributes.name.active=激活状态
 entities.introCar.attributes.name.hasRoadAndBarriers=含道路护栏
 entities.coreModeToggle.attributes.name.onlyIce=仅冰
 entities.coreModeToggle.attributes.name.onlyFire=仅火
-entities.coreModeToggle.attributes.name.persistent=持久化
+entities.coreModeToggle.attributes.name.persistent=死亡后保留
 entities.clutterDoor.attributes.name.type=类型
 entities.colorSwitch.attributes.name.type=类型
-entities.templeCrackedBlock.attributes.name.persistent=持久化
+entities.templeCrackedBlock.attributes.name.persistent=死亡后保留
 entities.crushBlock.attributes.name.axes=轴
 entities.crushBlock.attributes.name.chillout=疲惫
 entities.bigWaterfall.attributes.name.layer=图层
@@ -2240,7 +2299,7 @@ entities.SummitBackgroundManager.attributes.name.index=序号
 entities.SummitBackgroundManager.attributes.name.intro_launch=开场弹射
 entities.SummitBackgroundManager.attributes.name.ambience=环境音
 entities.cutsceneNode.attributes.name.nodeName=节点名
-entities.hahaha.attributes.name.ifset=仅当 flag
+entities.hahaha.attributes.name.ifset=仅当 Flag
 entities.hahaha.attributes.name.triggerLaughSfx=大笑音效
 entities.finalBossMovingBlock.attributes.name.nodeIndex=节点索引
 entities.starJumpBlock.attributes.name.sinks=下沉
@@ -2262,7 +2321,7 @@ entities.floatySpaceBlock.attributes.name.disableSpawnOffset=禁用生成偏移
 entities.playbackTutorial.attributes.name.tutorial=教程
 entities.crumbleWallOnRumble.attributes.name.blendin=融入
 entities.crumbleWallOnRumble.attributes.name.tiletype=砖块类型
-entities.crumbleWallOnRumble.attributes.name.persistent=持久化
+entities.crumbleWallOnRumble.attributes.name.persistent=死亡后保留
 entities.birdPath.attributes.name.only_once=仅一次
 entities.birdPath.attributes.name.onlyIfLeft=仅当在左
 entities.birdPath.attributes.name.speedMult=速度倍率
@@ -2275,7 +2334,7 @@ entities.flingBird.attributes.name.waiting=等待中
 entities.flingBirdIntro.attributes.name.crashes=撞击
 entities.lightningBlock.attributes.name.music_session=音乐会话
 entities.lightningBlock.attributes.name.flipX=水平翻转
-entities.lightningBlock.attributes.name.flag=flag
+entities.lightningBlock.attributes.name.flag=Flag
 entities.lightningBlock.attributes.name.music=音乐
 entities.lightningBlock.attributes.name.music_progress=音乐进度
 triggers.altMusicTrigger.attributes.name.resetOnLeave=离开时重置
@@ -2302,7 +2361,7 @@ triggers.cameraTargetTrigger.attributes.name.positionMode=位置模式
 triggers.cameraTargetTrigger.attributes.name.yOnly=仅 Y
 triggers.cameraTargetTrigger.attributes.name.xOnly=仅 X
 triggers.cameraTargetTrigger.attributes.name.lerpStrength=插值强度
-triggers.cameraTargetTrigger.attributes.name.deleteFlag=停用 flag
+triggers.cameraTargetTrigger.attributes.name.deleteFlag=停用 Flag
 triggers.creditsTrigger.attributes.name.event=事件
 triggers.detachFollowersTrigger.attributes.name.global=全局
 triggers.eventTrigger.attributes.name.event=事件
@@ -2310,7 +2369,7 @@ triggers.eventTrigger.attributes.name.onSpawn=生成时
 triggers.lightFadeTrigger.attributes.name.lightAddTo=光照终点
 triggers.lightFadeTrigger.attributes.name.lightAddFrom=光照起点
 triggers.lightFadeTrigger.attributes.name.positionMode=位置模式
-triggers.minitextboxTrigger.attributes.name.only_once=仅一次
+triggers.minitextboxTrigger.attributes.name.only_once=仅触发一次
 triggers.minitextboxTrigger.attributes.name.mode=模式
 triggers.minitextboxTrigger.attributes.name.dialog_id=对话 ID
 triggers.minitextboxTrigger.attributes.name.death_count=死亡数
@@ -2327,10 +2386,10 @@ triggers.musicFadeTrigger.attributes.name.parameter=参数
 triggers.noRefillTrigger.attributes.name.state=状态
 triggers.oshiroTrigger.attributes.name.state=状态
 triggers.rumbleTrigger.attributes.name.manualTrigger=手动触发
-triggers.rumbleTrigger.attributes.name.persistent=持久化
+triggers.rumbleTrigger.attributes.name.persistent=死亡后保留
 triggers.rumbleTrigger.attributes.name.constrainHeight=限制高度
 triggers.spawnFacingTrigger.attributes.name.facing=朝向
-triggers.windTrigger.attributes.name.pattern=模式
+triggers.windTrigger.attributes.name.pattern=风力模式
 entities.coreMessage.attributes.name.dialog=对话
 entities.coreMessage.attributes.name.line=对话行
 entities.coreMessage.attributes.name.outline=描边
@@ -2355,7 +2414,7 @@ entities.npc.attributes.name.spriteRate=贴图速率
 entities.starClimbController.attributes.name.bgColor=背景颜色
 entities.starClimbController.attributes.name.fgColor=前景颜色
 triggers.musicFadeTrigger.attributes.name.positionMode=位置模式
-entities.everest/memorial.attributes.name.dreaming=梦境中
+entities.everest/memorial.attributes.name.dreaming=梦境状态
 entities.everest/memorial.attributes.name.dialog=对话
 entities.everest/memorial.attributes.name.sprite=贴图
 entities.everest/memorial.attributes.name.spacing=间距
@@ -2389,19 +2448,19 @@ triggers.everest/ambienceVolumeTrigger.attributes.name.direction=方向
 triggers.everest/activateDreamBlocksTrigger.attributes.name.fullRoutine=完整动画
 triggers.everest/activateDreamBlocksTrigger.attributes.name.activate=激活
 triggers.everest/activateDreamBlocksTrigger.attributes.name.fastAnimation=快速动画
-triggers.everest/changeInventoryTrigger.attributes.name.inventory=物品状态
+triggers.everest/changeInventoryTrigger.attributes.name.inventory=玩家能力配置
 triggers.everest/coreModeTrigger.attributes.name.mode=模式
 triggers.everest/coreModeTrigger.attributes.name.playEffects=播放特效
 triggers.everest/crystalShatterTrigger.attributes.name.mode=模式
 triggers.everest/customBirdTutorialTrigger.attributes.name.birdId=鸟 ID
 triggers.everest/customBirdTutorialTrigger.attributes.name.showTutorial=显示教程
-triggers.everest/dialogTrigger.attributes.name.onlyOnce=仅一次
+triggers.everest/dialogTrigger.attributes.name.onlyOnce=仅触发一次
 triggers.everest/dialogTrigger.attributes.name.dialogId=对话 ID
 triggers.everest/dialogTrigger.attributes.name.endLevel=结束关卡
 triggers.everest/dialogTrigger.attributes.name.deathCount=死亡数
 triggers.everest/flagTrigger.attributes.name.state=状态
-triggers.everest/flagTrigger.attributes.name.flag=flag
-triggers.everest/flagTrigger.attributes.name.only_once=仅一次
+triggers.everest/flagTrigger.attributes.name.flag=Flag
+triggers.everest/flagTrigger.attributes.name.only_once=仅触发一次
 triggers.everest/flagTrigger.attributes.name.mode=模式
 triggers.everest/flagTrigger.attributes.name.death_count=死亡数
 triggers.everest/lavaBlockerTrigger.attributes.name.canReenter=可重入
@@ -2411,21 +2470,21 @@ triggers.everest/teleportTrigger.attributes.name.introType=入场方式
 triggers.everest/teleportTrigger.attributes.name.nearestSpawnX=最近重生点 X
 triggers.everest/teleportTrigger.attributes.name.nearestSpawnY=最近重生点 Y
 triggers.everest/teleportTrigger.attributes.name.useDefaultSpawn=使用默认重生点
-triggers.everest/teleportTrigger.attributes.name.onlyOnce=仅一次
-triggers.everest/teleportTrigger.attributes.name.flag=flag
+triggers.everest/teleportTrigger.attributes.name.onlyOnce=仅触发一次
+triggers.everest/teleportTrigger.attributes.name.flag=Flag
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.offsetXFrom=X 偏移起点
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.offsetXTo=X 偏移终点
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.offsetYFrom=Y 偏移起点
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.offsetYTo=Y 偏移终点
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.positionMode=位置模式
-triggers.everest/smoothCameraOffsetTrigger.attributes.name.onlyOnce=仅一次
+triggers.everest/smoothCameraOffsetTrigger.attributes.name.onlyOnce=仅触发一次
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.xOnly=仅 X
 triggers.everest/smoothCameraOffsetTrigger.attributes.name.yOnly=仅 Y
 triggers.everest/CustomHeightDisplayTrigger.attributes.name.vanilla=原版
 triggers.everest/CustomHeightDisplayTrigger.attributes.name.target=目标
 triggers.everest/CustomHeightDisplayTrigger.attributes.name.from=起点
 triggers.everest/CustomHeightDisplayTrigger.attributes.name.progressAudio=推进进度
-triggers.everest/CustomHeightDisplayTrigger.attributes.name.displayOnTransition=切板后显示
+triggers.everest/CustomHeightDisplayTrigger.attributes.name.displayOnTransition=房间切换后显示
 triggers.everest/CustomHeightDisplayTrigger.attributes.name.text=文本
 
 

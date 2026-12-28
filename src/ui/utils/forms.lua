@@ -56,10 +56,11 @@ local function getPropertyName(field, names, fallbackNames, english)
         or utils.humanizeVariableName(field)
 end
 
-function formUtils.setEnglishPropertyName(info, text)
+function formUtils.setEnglishPropertyName(info, text, isFallback)
     info._englishPropertyName = text and {
         text = text,
-        locale = languageRegistry.currentLanguageName
+        locale = languageRegistry.currentLanguageName,
+        isFallback = isFallback
     } or nil
 end
 
@@ -67,7 +68,7 @@ function formUtils.getPreparedEnglishPropertyName(info)
     local name = info and info._englishPropertyName
 
     if name and name.locale == languageRegistry.currentLanguageName and formUtils.getEnglishLanguage() then
-        return name.text
+        return name.text, name.isFallback
     end
 end
 
@@ -140,10 +141,25 @@ function formUtils.prepareFormData(handler, data, options, handlerArguments)
     local english = formUtils.getEnglishLanguage()
 
     local function setPropertyLabel(field, info, displayName)
+        local entry = languageNames and languageNames[field]
+        local path = type(entry) == "table" and rawget(entry, "_path")
+        local languageFallback = languageRegistry.fallbackLanguage
+        -- A name inherited from another locale should not hide a shared name in this locale.
+        local inherited = path and languageFallback and language ~= languageFallback
+            and utils.getPath(languageFallback, path) == entry
+
         info.displayName = displayName
+        info._displayNameIsFallback = inherited or not getLanguageValue(entry)
         info.tooltipText = getLanguageKey(field, languageTooltips) or getLanguageKey(field, fallbackTooltips)
 
-        formUtils.setEnglishPropertyName(info, english and getPropertyName(field, languageNames, fallbackNames, english))
+        if english then
+            local specificEnglishName = getPropertyNameEntry(field, languageNames, english)
+            local englishName = specificEnglishName or getPropertyName(field, languageNames, fallbackNames, english)
+
+            formUtils.setEnglishPropertyName(info, englishName, not specificEnglishName)
+        else
+            formUtils.setEnglishPropertyName(info, nil)
+        end
     end
 
     local fieldOrder = {}

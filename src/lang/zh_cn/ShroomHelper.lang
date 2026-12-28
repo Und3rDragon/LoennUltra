@@ -2,6 +2,7 @@ entities.ShroomHelper/AttachedIceWall.attributes.description.left=实体是否�
 entities.ShroomHelper/AttachedIceWall.attributes.description.spriteOffset=将贴图从实际位置偏移。正值使其靠近附着点，负值使其远离附着点。
 entities.ShroomHelper/CrumbleBlockOnTouch.attributes.description.blendin=使方块与它接触的墙壁融为一体，不那么显眼。
 entities.ShroomHelper/CrumbleBlockOnTouch.attributes.description.persistent=一旦被破坏，方块会保持破坏状态，即使玩家死亡。
+entities.ShroomHelper/CrumbleBlockOnTouch.attributes.name.persistent=死亡后保留
 entities.ShroomHelper/CrumbleBlockOnTouch.attributes.description.delay=方块坍塌所需的时间，单位为秒。
 entities.ShroomHelper/CrumbleBlockOnTouch.attributes.description.tiletype=决定墙壁的视觉外观。
 entities.ShroomHelper/CrumbleBlockOnTouch.attributes.description.destroyStaticMovers=方块破碎时销毁附着的实体。
@@ -49,7 +50,7 @@ entities.ShroomHelper/RealityDistortionField.attributes.name.rippleAreaMultiplie
 entities.ShroomHelper/ShroomDashSwitch.attributes.name.doubleDashRefill=双冲刺恢复点
 entities.ShroomHelper/ShroomDashSwitch.attributes.name.isWindTrigger=风力触发
 entities.ShroomHelper/ShroomBookInteraction.attributes.name.assetKey=资源键
-entities.ShroomHelper/ShroomBookInteraction.attributes.name.readFlag=读取 flag
+entities.ShroomHelper/ShroomBookInteraction.attributes.name.readFlag=读取 Flag
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.timeFrom=起始时间
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.timeTo=结束时间
 triggers.ShroomHelper/TimeModulationTrigger.attributes.name.destroyOnLeave=离开时销毁
