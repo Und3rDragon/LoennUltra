@@ -86,7 +86,7 @@ local movementLastOffsetX = nil
 local movementLastOffsetY = nil
 
 local previousCursor = nil
-local decalGesture, decalHover, legacyDecalResize
+local decalGesture, decalHover, legacyDecalResize, resizeItemsBefore
 local runSelectionCommand, legacyDecalMove
 
 local function cancelDecalGesture()
@@ -568,9 +568,6 @@ local function getResizeCallback(room, layer, targets, offsetX, offsetY, directi
             local resized = selectionItemUtils.resizeSelection(room, layer, item, offsetX, offsetY, directionX, directionY, mouseDrag and "drag" or nil)
 
             if resized then
-                if mouseDrag and legacyDecalResize and item.layer ~= "decalsFg" and item.layer ~= "decalsBg" then
-                    legacyDecalResize.otherChanged = true
-                end
                 redraw = true
             end
 
@@ -1429,7 +1426,10 @@ local function recordDecalTransform(room, members, description, otherEntry)
         end
         if otherEntry then
             local callback = nextPose == "before" and otherEntry.backward or otherEntry.forward
-            callback(otherEntry.data)
+            local replayed = callback(otherEntry.data)
+            if otherEntry.checkedReplay and not replayed then
+                return false
+            end
         end
         apply(nextPose)
         redraw()
@@ -1443,6 +1443,134 @@ local function recordDecalTransform(room, members, description, otherEntry)
     apply("after")
     history.addSnapshot(entry)
     redraw()
+end
+
+local function equivalentHistoryValues(lhs, rhs)
+    if lhs == rhs then
+        return true
+    end
+    if type(lhs) == "number" and type(rhs) == "number" then
+        return lhs == lhs and rhs == rhs and math.abs(lhs - rhs) <= 1e-9
+    end
+    if type(lhs) ~= "table" or type(rhs) ~= "table" then
+        return false
+    end
+    for key, value in pairs(lhs) do
+        if not equivalentHistoryValues(value, rhs[key]) then
+            return false
+        end
+    end
+    for key in pairs(rhs) do
+        if lhs[key] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function findResizeItemSlot(items, item)
+    for i, candidate in ipairs(items) do
+        if candidate == item then
+            return i
+        end
+    end
+end
+
+local function captureResizeItems(room, includeDecals)
+    local entries, seen = {}, {}
+    if not room or not selectionTargets then
+        return entries
+    end
+    for _, target in ipairs(selectionTargets) do
+        local layer, item = target.layer, target.item
+        if item and layer and (includeDecals or (layer ~= "decalsFg" and layer ~= "decalsBg"))
+            and (target.node or 0) == 0 and not seen[item] then
+            local handler = layerHandlers.getHandler(layer)
+            if handler and handler.resizeSelection and room[layer] then
+                local slot = findResizeItemSlot(room[layer], item)
+                if slot then
+                    seen[item] = true
+                    entries[#entries + 1] = {layer = layer, slot = slot, item = item, before = utils.deepcopy(item)}
+                end
+            end
+        end
+    end
+    return entries
+end
+
+local function recordResizeItems(room, entries)
+    if not room or not entries or #entries == 0 then
+        return
+    end
+    local changes, layers, dirty = {}, {}, {}
+    for _, entry in ipairs(entries) do
+        local items = room[entry.layer]
+        if not items or items[entry.slot] ~= entry.item then
+            return
+        end
+        local after = utils.deepcopy(entry.item)
+        if not utils.equals(entry.before, after) then
+            changes[#changes + 1] = {layer = entry.layer, slot = entry.slot, item = entry.item,
+                before = entry.before, after = after}
+            if not dirty[entry.layer] then
+                dirty[entry.layer] = true
+                layers[#layers + 1] = entry.layer
+            end
+        end
+    end
+    if #changes == 0 then
+        return
+    end
+
+    local document = state.map
+    local function replay(expected, nextState)
+        if state.map ~= document or state.getRoomByName(room.name) ~= room then
+            return false
+        end
+        for _, change in ipairs(changes) do
+            local items = room[change.layer]
+            local current = items and items[change.slot]
+            if current ~= change.item or not equivalentHistoryValues(current, change[expected]) then
+                logging.warning("Resize history target no longer matches its recorded state.")
+                return false
+            end
+        end
+        local restored = {}
+        for _, change in ipairs(changes) do
+            local item = change.item
+            for key in pairs(item) do
+                item[key] = nil
+            end
+            for key, value in pairs(utils.deepcopy(change[nextState])) do
+                item[key] = value
+            end
+            restored[item] = true
+        end
+        if state.getSelectedRoom() == room then
+            local selections = {}
+            for _, target in ipairs(selectionTargets) do
+                if restored[target.item] then
+                    selections[#selections + 1] = target
+                end
+            end
+            if #selections > 0 then
+                selectionUtils.updateSelectionRectangles(room, selections)
+            end
+            selectionUtils.redrawTargetLayers(room, changes)
+        else
+            celesteRender.invalidateRoomCache(room, layers)
+        end
+        return true
+    end
+    local entry = snapshot.create("Selection resized", {},
+        function()
+            return replay("after", "before")
+        end,
+        function()
+            return replay("before", "after")
+        end)
+    entry.checkedReplay = true
+    return entry
 end
 
 -- Mixed selections retain the normal tile/entity callbacks. Only the decal
@@ -1625,24 +1753,19 @@ local function selectionFinished(x, y, fromClick)
 end
 
 local function resizeStarted(x, y)
-    local members, others = decalMembers(state.getSelectedRoom())
+    local room = state.getSelectedRoom()
+    local members, others = decalMembers(room)
     legacyDecalResize = members and {members = members, others = others}
+    resizeItemsBefore = captureResizeItems(room, members == nil)
     dragStartX = x
     dragStartY = y
 end
 
 local function resizeFinished(x, y)
-    local hasResizeDelta = resizeLastOffsetX and resizeLastOffsetY and (resizeLastOffsetX ~= 0 or resizeLastOffsetY ~= 0)
-
     local room = state.getSelectedRoom()
     local otherEntry
-    if resizeDirection and hasResizeDelta and selectionTargets and #selectionTargets > 0 then
-        local directionX, directionY = unpack(resizeDirection)
-        local targets = legacyDecalResize and legacyDecalResize.others or selectionTargets
-        if not legacyDecalResize or legacyDecalResize.otherChanged then
-            otherEntry = resizeItems(room, tool.layer, targets, resizeLastOffsetX * directionX,
-                resizeLastOffsetY * directionY, directionX, directionY, false, true)
-        end
+    if room and resizeDirection and resizeItemsBefore then
+        otherEntry = recordResizeItems(room, resizeItemsBefore)
     end
     if legacyDecalResize then
         recordDecalTransform(room, legacyDecalResize.members, "Selection resized", otherEntry)
@@ -1650,6 +1773,7 @@ local function resizeFinished(x, y)
     elseif otherEntry then
         history.addSnapshot(otherEntry)
     end
+    resizeItemsBefore = nil
 
     resizeDirection = nil
     resizeDirectionPreview = nil
