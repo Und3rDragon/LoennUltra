@@ -129,17 +129,31 @@ function triggers.getCategory(trigger)
     return "general"
 end
 
+local function parseTriggerColor(value)
+    if type(value) ~= "string" or value == "" then
+        return nil
+    end
+
+    local parsed, r, g, b, a = utils.parseHexColor(value)
+
+    if parsed then
+        return {r, g, b, a or 1}
+    end
+end
+
 function triggers.triggerColor(room, trigger)
     local useCategoryColors = configs.editor.triggersUseCategoryColors
+    local customFillColor = parseTriggerColor(configs.editor.triggerFillColor)
+    local customBorderColor = parseTriggerColor(configs.editor.triggerBorderColor)
 
     if not useCategoryColors then
-        return colors.triggerColor, colors.triggerBorderColor
+        return customFillColor or colors.triggerColor, customBorderColor or colors.triggerBorderColor
     end
 
     local category = triggers.getCategory(trigger)
 
-    local triggerColor = colors.triggerColorCategory[category] or colors.triggerColor
-    local triggerBorderColor = colors.triggerBorderColorCategory[category] or colors.triggerBorderColor
+    local triggerColor = customFillColor or colors.triggerColorCategory[category] or colors.triggerColor
+    local triggerBorderColor = customBorderColor or colors.triggerBorderColorCategory[category] or colors.triggerBorderColor
     local triggerTextColor = colors.triggerTextColor
 
     return triggerColor, triggerBorderColor, triggerTextColor

@@ -1752,11 +1752,15 @@ settings.editor.description.itemAllowPixelPerfect=Allow moving rooms to position
 # Editor - Triggers
 settings.editor.attribute.triggersTrimModName=Trimmed Trigger Names
 settings.editor.attribute.triggersUseCategoryColors=Use Trigger Category Colours
+settings.editor.attribute.triggerFillColor=Trigger Fill Colour
+settings.editor.attribute.triggerBorderColor=Trigger Border Colour
 settings.editor.attribute.extendedTriggerText=Extended Trigger Text
 settings.editor.attribute.tooltipWaitDuration=Tooltip Delay
 
 settings.editor.description.triggersTrimModName=Don't show the mod name on placed triggers in the map view.
 settings.editor.description.triggersUseCategoryColors=Colour triggers based on their category.
+settings.editor.description.triggerFillColor=Custom fill colour for all triggers. Leave empty to use the default colours.
+settings.editor.description.triggerBorderColor=Custom border colour for all triggers. Leave empty to use the default colours.
 settings.editor.description.extendedTriggerText=Show extra information below the trigger name, such as the wind direction of wind triggers.
 settings.editor.description.tooltipWaitDuration=Time in seconds before hovering over an element shows its tooltip. 0 shows it immediately.
 

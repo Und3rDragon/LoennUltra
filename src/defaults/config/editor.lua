@@ -59,6 +59,8 @@ return {
     -- Triggers
     triggersTrimModName = true,
     triggersUseCategoryColors = true,
+    triggerFillColor = "",
+    triggerBorderColor = "",
 
     -- Loading
     lazyLoadExternalAtlases = true,

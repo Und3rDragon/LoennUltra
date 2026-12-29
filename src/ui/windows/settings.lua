@@ -105,6 +105,8 @@ local defaultTabForms = {
                 fieldOrder = {
                     "editor.triggersTrimModName",
                     "editor.triggersUseCategoryColors",
+                    "editor.triggerFillColor",
+                    "editor.triggerBorderColor",
                     "editor.extendedTriggerText",
                 }
             },
@@ -692,6 +694,18 @@ local defaultFieldInformation = {
         showAlpha = true
     },
 
+    ["editor.triggerFillColor"] = {
+        fieldType = "color",
+        showAlpha = true,
+        allowEmpty = true
+    },
+
+    ["editor.triggerBorderColor"] = {
+        fieldType = "color",
+        showAlpha = true,
+        allowEmpty = true
+    },
+
     ["font.highlightColor"] = {
         fieldType = "color"
     },
@@ -768,7 +782,8 @@ local function applyNewSettings(newSettings, oldSettings)
     end
 
     if settingChanged("editor.triggersTrimModName") or settingChanged("editor.triggersUseCategoryColors")
-        or settingChanged("editor.extendedTriggerText") then
+        or settingChanged("editor.extendedTriggerText")
+        or settingChanged("editor.triggerFillColor") or settingChanged("editor.triggerBorderColor") then
         -- The display text changed, cached label layouts are stale
         require("trigger_text").clearCache()
         debugUtils.redrawMap()
