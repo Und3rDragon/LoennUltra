@@ -6317,6 +6317,28 @@ function toolWindow.getWindow()
 
     local window = uiElements.window(tostring(languageRegistry.getLanguage().ui.tools_window.window_title), row):with(uiUtils.fillHeight(false))
 
+    -- Only the placement tool's bottom search uses the viewport as its vertical anchor.
+    -- Keep the existing right dock, splitter and scaled insets. The scrollbox already
+    -- reserves the field height and column spacing in its own late layout.
+    local function pinPlacementSearch()
+        return toolHandler.currentToolName == "placement" and materialListOptions.searchBarLocation == "below"
+    end
+
+    local function placementPanelBottom()
+        return love.graphics.getHeight() - window.style.padding
+    end
+
+    materialPanel:hook({
+        layoutLateChildren = function(orig, self, ...)
+            if pinPlacementSearch() then
+                self.height = math.max(0, placementPanelBottom() - self.screenY)
+                self.innerHeight = math.max(0, self.height - 2 * self.style.padding)
+            end
+
+            return orig(self, ...)
+        end
+    })
+
     local function refreshRoomMaterialList()
         if toolHandler.currentToolName == "room" and materialList then
             materialList:updateItems(getMaterialItems(), toolHandler.getMaterial())
@@ -6449,6 +6471,19 @@ function toolWindow.getWindow()
         update = function(orig, self, dt)
             if not toolWindow.toolbarVisible then
                 return true
+            end
+
+            -- A local list refresh can run without a full sidebar layout. Request a
+            -- layout only on drift, before the UI rebuilds its hit and clip rectangles.
+            if pinPlacementSearch() and materialSearchField.parent and not materialPanel.reflowing then
+                local bottom = placementPanelBottom() - materialPanel.style.padding
+                local scroll = materialList.scrolledList
+                local top = bottom - materialSearchField.height
+                local gap = scrolledMaterialList.style.spacing
+
+                if materialSearchField.screenY ~= top or scroll.screenY + scroll.height ~= top - gap then
+                    materialPanel:reflow()
+                end
             end
 
             -- A popup can appear under a stationary pointer without a mouse-move event.
