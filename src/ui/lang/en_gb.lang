@@ -208,6 +208,7 @@ ui.settings_window.group.editor.interface=Interface
 ui.settings_window.group.editor.tooltips=Tooltips
 ui.settings_window.group.editor.clipboard=Clipboard
 ui.settings_window.group.editor.tools=Tools
+ui.settings_window.group.editor.selectionAppearance=Selection Appearance
 ui.settings_window.group.editor.triggers=Triggers
 ui.settings_window.group.editor.search=Search
 

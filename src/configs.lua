@@ -8,7 +8,24 @@ local fileLocations = require("file_locations")
 local configs = config.readConfig(fileLocations.getSettingsPath())
 local defaultConfigData = require("default_config")
 
-local mergedDefaults = utils.mergeTables(defaultConfigData, configs)
+-- Split the legacy color before merging so explicit new values win.
+local editor = configs.editor
+local migrateSelection = editor and editor.selectionColor ~= nil
+if migrateSelection then
+    local legacy = editor.selectionColor
+    if type(legacy) == "string" and utils.parseHexColor(legacy) then
+        local hex = legacy:gsub("^#", "")
+        if editor.selectionOutlineColor == nil then
+            editor.selectionOutlineColor = hex:sub(1, 6)
+        end
+        if editor.selectionFillColor == nil then
+            editor.selectionFillColor = #hex == 8 and hex or hex .. defaultConfigData.editor.selectionFillColor:sub(7)
+        end
+    end
+    editor.selectionColor = nil
+end
+
+local mergedDefaults = utils.mergeTables(defaultConfigData, configs) or migrateSelection
 
 -- The first version of the previous-tool hotkey used Tab, which also became the toolbar toggle
 -- default. Old settings files therefore contain the same key twice; split them once.

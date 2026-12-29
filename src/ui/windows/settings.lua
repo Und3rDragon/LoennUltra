@@ -96,7 +96,14 @@ local defaultTabForms = {
                 title = "ui.settings_window.group.editor.tools",
                 fieldOrder = {
                     "editor.toolsPersistUsingGroup",
-                    "editor.selectionColor",
+                }
+            },
+            {
+                title = "ui.settings_window.group.editor.selectionAppearance",
+                fieldOrder = {
+                    "editor.selectionOutlineColor",
+                    "editor.selectionFillColor",
+                    "editor.transformHandleFillColor",
                     "editor.marqueeHighlightColor",
                 }
             },
@@ -682,7 +689,16 @@ local defaultFieldInformation = {
         fieldType = "keyboard_hotkey"
     },
 
-    ["editor.selectionColor"] = {
+    ["editor.selectionOutlineColor"] = {
+        fieldType = "color"
+    },
+
+    ["editor.selectionFillColor"] = {
+        fieldType = "color",
+        showAlpha = true
+    },
+
+    ["editor.transformHandleFillColor"] = {
         fieldType = "color",
         showAlpha = true
     },

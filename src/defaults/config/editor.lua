@@ -1,7 +1,9 @@
 return {
     -- Display
     alwaysShowNodes = true,
-    selectionColor = "ffffff1f",
+    selectionOutlineColor = "ffffff",
+    selectionFillColor = "ffffff1f",
+    transformHandleFillColor = "00000000",
     marqueeHighlightColor = "ffe04b2e",
     extendedTriggerText = true,
     tooltipWaitDuration = 0,

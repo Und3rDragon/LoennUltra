@@ -1540,7 +1540,7 @@ local function updateSelectionTargets(x, y, targets)
             local room = state.getSelectedRoom()
             local viewport = viewportHandler.viewport
             local cameraZoom = viewport.scale
-            local borderThreshold = 4 / cameraZoom
+            local borderThreshold = 10 / cameraZoom
 
             local point = utils.point(x, y)
 
@@ -2195,13 +2195,14 @@ function tool.draw()
                     decalTransform.drawGroupFill(gizmo.members, room, state.viewport, completeFill)
                 end
                 local fill = not shared and completeFill
+                local handleFill = appearance.handleFill()
                 for i, layout in ipairs(gizmo) do
                     if i ~= driver then
-                        decalTransform.draw(layout, completeBorder, fill)
+                        decalTransform.draw(layout, completeBorder, fill, nil, handleFill)
                     end
                 end
                 if driver then
-                    decalTransform.draw(gizmo[driver], completeBorder, fill, hover)
+                    decalTransform.draw(gizmo[driver], completeBorder, fill, hover, handleFill, decalGesture ~= nil)
                 end
             end
         end
