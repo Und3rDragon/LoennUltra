@@ -6334,6 +6334,44 @@ function toolWindow.getWindow()
     local materialResizeStartX = 0
     local materialResizeStartWidth = 0
 
+    local function materialResizeObscured(x, y)
+        -- The splitter lives outside the element tree. Test the branches drawn above the
+        -- sidebar using OlympUI's hit test, including popups attached directly to the root.
+        local element = window
+
+        while element.parent do
+            local parent = element.parent
+            local dragBranch = ui.dragging
+
+            while dragBranch and dragBranch.parent ~= parent do
+                dragBranch = dragBranch.parent
+            end
+
+            for i = #parent.children, 1, -1 do
+                local sibling = parent.children[i]
+
+                if sibling == element then
+                    break
+                end
+
+                if sibling == dragBranch or (sibling.visible and sibling:getChildAt(x, y)) then
+                    return true
+                end
+            end
+
+            element = parent
+        end
+
+        return false
+    end
+
+    local function clearMaterialResizeHover()
+        if materialResizeHover then
+            cursorUtils.useDefaultCursor()
+            materialResizeHover = false
+        end
+    end
+
     local function updateMaterialResizeHover(x, y)
         local nearEdge = false
 
@@ -6344,15 +6382,15 @@ function toolWindow.getWindow()
 
             nearEdge = localX >= -threshold and localX <= threshold
                 and localY >= 0 and localY <= (materialPanel.height or 0)
+                and not materialResizeObscured(x, y)
         end
 
         if nearEdge then
             cursorUtils.useResizeCursor(-1, 0)
             materialResizeHover = true
 
-        elseif materialResizeHover then
-            cursorUtils.useDefaultCursor()
-            materialResizeHover = false
+        else
+            clearMaterialResizeHover()
         end
 
         return nearEdge
@@ -6383,15 +6421,20 @@ function toolWindow.getWindow()
         return true
     end
 
-    function toolWindow.materialResizeReleased(x, y)
-        local wasActive = materialResizeActive
-        materialResizeActive = false
-
-        if wasActive then
-            updateMaterialResizeHover(x or 0, y or 0)
+    function toolWindow.materialResizeReleased(x, y, button)
+        if not materialResizeActive or button ~= 1 then
+            return false
         end
 
-        return wasActive
+        materialResizeActive = false
+        updateMaterialResizeHover(x, y)
+
+        return true
+    end
+
+    function toolWindow.materialResizeCancelled()
+        materialResizeActive = false
+        clearMaterialResizeHover()
     end
 
     window:hook({
@@ -6406,6 +6449,12 @@ function toolWindow.getWindow()
         update = function(orig, self, dt)
             if not toolWindow.toolbarVisible then
                 return true
+            end
+
+            -- A popup can appear under a stationary pointer without a mouse-move event.
+            if materialResizeHover and not materialResizeActive and ui.mouseX
+                and materialResizeObscured(ui.mouseX, ui.mouseY) then
+                clearMaterialResizeHover()
             end
 
             return orig(self, dt)

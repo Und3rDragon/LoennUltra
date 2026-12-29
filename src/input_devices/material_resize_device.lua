@@ -39,4 +39,14 @@ function device.mousereleased(x, y, button)
     return false
 end
 
+function device.focus(focused)
+    if not focused then
+        local window = toolsWindow()
+
+        if window and window.materialResizeCancelled then
+            window.materialResizeCancelled()
+        end
+    end
+end
+
 return device
