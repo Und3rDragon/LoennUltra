@@ -1,9 +1,15 @@
 local transform = {}
 
 local pi = math.pi
-local handleSize = 8
-local hitRadius = 6
-local rotationOffset = 24
+local rotationDeadZone = 8
+
+-- Base visual sizes in logical pixels.
+-- Scale visuals by clamp(camera zoom / 2, 0.1, 1).
+-- Keep stroke widths and minimum pointer targets independent of camera zoom.
+local minScale, maxScale = 0.1, 1
+local resizeSize, rotationRadius = 8, 6
+local handleGap, rotationOffset = 4, 24
+local minResizeHit, minRotationHit = 6, 9
 local fields = {"x", "y", "scaleX", "scaleY", "rotation"}
 
 local function finite(value)
@@ -190,7 +196,17 @@ function transform.layout(frame, pose, room, viewport, reuse)
     local handles, outline = layout.handles, layout.outline
     local width = frame.hw * math.abs(pose.scaleX or 1) * viewport.scale
     local height = frame.hh * math.abs(pose.scaleY or 1) * viewport.scale
-    local compact = width < hitRadius * 2 or height < hitRadius * 2
+    local scale = math.max(minScale, math.min(maxScale, viewport.scale / 2.0))
+    layout.size = resizeSize * scale
+    layout.radius = rotationRadius * scale
+    layout.gap = handleGap * scale
+    layout.resizeHit = math.max(minResizeHit, layout.size / 2 + 2)
+    layout.rotationHit = math.max(minRotationHit, layout.radius + 3)
+
+    -- Leave clearance even when adjacent axis-aligned squares lie on a diagonal.
+    local spacing = layout.size * 1.5
+    local compact = width < spacing or height < spacing
+    local separation = spacing + scale
     local centerX, centerY = screenPoint(frame, pose, room, viewport, 0, 0)
     local sx, sy = sign(pose.scaleX or 1), sign(pose.scaleY or 1)
 
@@ -204,7 +220,7 @@ function transform.layout(frame, pose, room, viewport, reuse)
         local dx, dy = rotate(ix * sx, iy * sy, frame.c, frame.s)
         local displayX, displayY = x, y
         if compact then
-            local px, py = rotate(ix * sx * math.max(width, 13), iy * sy * math.max(height, 13), frame.c, frame.s)
+            local px, py = rotate(ix * sx * math.max(width, separation), iy * sy * math.max(height, separation), frame.c, frame.s)
             displayX, displayY = centerX + px, centerY + py
         end
         local handle = handles[index] or {ix = ix, iy = iy}
@@ -215,10 +231,11 @@ function transform.layout(frame, pose, room, viewport, reuse)
 
     -- Pick the same visual side for mirrored decals. The knob rotates with the outline.
     local top = handles[sy > 0 and 2 or 6]
-    local rx, ry = rotate(0, -rotationOffset, frame.c, frame.s)
+    local rx, ry = rotate(0, -rotationOffset * scale, frame.c, frame.s)
     local knob = handles[9] or {rotation = true}
     knob.x, knob.y = top.x + rx, top.y + ry
     knob.edgeX, knob.edgeY = top.edgeX, top.edgeY
+    layout.top = top
     handles[9] = knob
     layout.hasArea = width > 0 and height > 0
     return layout
@@ -226,10 +243,11 @@ end
 
 function transform.hit(layout, x, y)
     local nearest, distance
+    local hitRadius, rotationHit = layout.resizeHit, layout.rotationHit
     for index, handle in ipairs(layout.handles) do
         local dx, dy = x - handle.x, y - handle.y
         local squared = dx * dx + dy * dy
-        local inside = handle.rotation and squared <= 81
+        local inside = handle.rotation and squared <= rotationHit * rotationHit
             or not handle.rotation and math.abs(dx) <= hitRadius and math.abs(dy) <= hitRadius
         if inside and (not distance or squared < distance) then
             nearest, distance = index, squared
@@ -260,7 +278,7 @@ end
 local function pointerAngle(pose, room, viewport, x, y)
     local px, py = project(room, viewport, pose.x, pose.y)
     local dx, dy = x - px, y - py
-    if dx * dx + dy * dy >= handleSize * handleSize then
+    if dx * dx + dy * dy >= rotationDeadZone * rotationDeadZone then
         return math.atan2(dy, dx)
     end
 end
@@ -470,7 +488,7 @@ function transform.update(drag, room, viewport, x, y, precise, proportional)
     return pose
 end
 
-local function squareHandleTrim(dx, dy, gap)
+local function squareHandleTrim(dx, dy, handleSize, gap)
     local length = math.sqrt(dx * dx + dy * dy)
 
     if length == 0 then
@@ -520,7 +538,7 @@ function transform.drawGroupFill(members, room, viewport, fill)
     end
 end
 
-function transform.draw(layout, border, fill, hover)
+function transform.draw(layout, border, fill, hover, handleFill, dragging)
     local outline = layout.outline
     love.graphics.setLineWidth(1)
 
@@ -531,7 +549,7 @@ function transform.draw(layout, border, fill, hover)
 
     love.graphics.setColor(border)
 
-    local handleGap = 4
+    local size, radius, gap = layout.size, layout.radius, layout.gap
 
     for i = 1, #outline, 2 do
         local j = i + 2
@@ -544,64 +562,48 @@ function transform.draw(layout, border, fill, hover)
         local mx, my = (x1 + x2) / 2, (y1 + y2) / 2
 
         local edgeTrim = squareHandleTrim(
-            x2 - x1, y2 - y1, handleGap
+            x2 - x1, y2 - y1, size, gap
         )
 
         drawTrimmedLine(x1, y1, mx, my, edgeTrim, edgeTrim)
         drawTrimmedLine(mx, my, x2, y2, edgeTrim, edgeTrim)
     end
 
-    local function drawHandle(handle, active)
+    local top, knob = layout.top, layout.handles[9]
+    drawTrimmedLine(top.x, top.y, knob.x, knob.y,
+        squareHandleTrim(knob.x - top.x, knob.y - top.y, size, gap),
+        radius + gap)
+
+    local function drawHandle(handle)
         local x, y = handle.x, handle.y
-        love.graphics.setColor(border)
-
-        if handle.rotation then
-            local startX, startY = handle.edgeX, handle.edgeY
-            local nearestDistance = math.huge
-
-            for _, candidate in ipairs(layout.handles) do
-                if not candidate.rotation then
-                    local dx = candidate.edgeX - handle.edgeX
-                    local dy = candidate.edgeY - handle.edgeY
-                    local distance = dx * dx + dy * dy
-
-                    if distance < nearestDistance then
-                        nearestDistance = distance
-                        startX, startY = candidate.x, candidate.y
-                    end
-                end
+        local half = size / 2
+        if handleFill and handleFill[4] > 0 then
+            love.graphics.setColor(handleFill)
+            if handle.rotation then
+                love.graphics.circle("fill", x, y, radius)
+            else
+                love.graphics.rectangle("fill", x - half, y - half, size, size)
             end
-
-            drawTrimmedLine(
-                startX, startY,
-                x, y,
-                squareHandleTrim(x - startX, y - startY, handleGap),
-                6 + handleGap
-            )
+            love.graphics.setColor(border)
         end
 
-        if not active then
-            love.graphics.setColor(0.10, 0.10, 0.12, 1)
-        end
         if handle.rotation then
-            love.graphics.circle("fill", x, y, 6)
-            love.graphics.setColor(border)
-            love.graphics.circle("line", x, y, 6)
+            love.graphics.circle("line", x, y, radius)
         else
-            local half = handleSize / 2
-            love.graphics.rectangle("fill", x - half, y - half, handleSize, handleSize)
-            love.graphics.setColor(border)
-            love.graphics.rectangle("line", x - half, y - half, handleSize, handleSize)
+            love.graphics.rectangle("line", x - half, y - half, size, size)
         end
     end
 
     for index, handle in ipairs(layout.handles) do
         if index ~= hover then
-            drawHandle(handle, false)
+            drawHandle(handle)
         end
     end
     if hover then
-        drawHandle(layout.handles[hover], true)
+        -- Keep the configured interior visible in every interaction state.
+        love.graphics.setLineWidth(dragging and 3 or 2)
+        drawHandle(layout.handles[hover])
+        love.graphics.setLineWidth(1)
     end
 end
 
