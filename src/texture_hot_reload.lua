@@ -1,5 +1,4 @@
 local atlases = require("atlases")
-local logging = require("logging")
 local modHandler = require("mods")
 local spriteLoader = require("sprite_loader")
 
@@ -369,8 +368,6 @@ function textureHotReload.check()
 
     celesteRender.clearBatchingTasks()
     celesteRender.forceRedrawVisibleRooms(loadedState.map.rooms, loadedState, selectedItem, selectedItemType)
-
-    logging.info(string.format("[hotreload] Reloaded changed files (%d tracked)", state and state.total or 0))
 end
 
 return textureHotReload

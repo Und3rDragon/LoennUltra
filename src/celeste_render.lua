@@ -201,7 +201,6 @@ function celesteRender.loadTilesetImages(tilesetSources)
 
     if loaded > 0 then
         celesteRender.clearTileSpriteQuadCache()
-        logging.info(string.format("[tileset] Reloaded %d tileset image(s)", loaded))
     end
 
     return loaded
