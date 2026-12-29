@@ -31,6 +31,7 @@ local defaultHotkeys = {
     -- Selection
     itemsSelectAll = "ctrl + a",
     itemsDeselect = "ctrl + shift + a",
+    placementCloneObject = "space",
 
     itemAreaFlipVertical = "shift + v",
     itemAreaFlipHorizontal = "shift + h",

@@ -202,6 +202,7 @@ local defaultTabForms = {
                     "editor.itemAddNode",
                     "spacer",
                     "editor.objectCloneButton",
+                    "hotkeys.placementCloneObject",
                     "editor.itemDelete",
                     "editor.itemFlipHorizontal",
                     "editor.itemFlipVertical",
@@ -426,6 +427,9 @@ local defaultFieldInformation = {
         fieldType = "keyboard_hotkey"
     },
     ["hotkeys.itemsPaste"] = {
+        fieldType = "keyboard_hotkey"
+    },
+    ["hotkeys.placementCloneObject"] = {
         fieldType = "keyboard_hotkey"
     },
     ["hotkeys.itemsSelectAll"] = {

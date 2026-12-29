@@ -286,6 +286,10 @@ settings.ui.hotkeys.attribute.bypassDangerousActionWarningModifier=Skip Confirma
 
 settings.ui.hotkeys.description.bypassDangerousActionWarningModifier=While held, skip confirmation messages and apply changes immediately.
 
+# Settings - Hotkeys - Selections
+settings.hotkeys.attribute.placementCloneObject=Clone Object (Keyboard)
+settings.hotkeys.description.placementCloneObject=In the Placement tool, use the hovered object on the current layer and its properties as the placement template.
+
 # Settings - Hotkeys - Lists
 settings.ui.searching.attribute.searchPreviousResultKey=Previous Element
 settings.ui.searching.attribute.searchNextResultKey=Next Element

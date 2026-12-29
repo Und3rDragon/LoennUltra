@@ -14,6 +14,7 @@ local snapshotUtils = require("snapshot_utils")
 local selectionUtils = require("selections")
 local selectionItemUtils = require("selection_item_utils")
 local subLayers = require("sub_layers")
+local hotkeyHandler = require("hotkey_handler")
 
 local tool = {}
 
@@ -438,23 +439,37 @@ local function drawPlacement(room)
     end
 end
 
-local function cloneSelection(selections)
-    local target = (selections or {})[1]
+local function cloneHoveredItem(room, cursorX, cursorY)
+    local _, target = selectionUtils.getContextSelections(room, tool.layer, tool.subLayer, cursorX, cursorY)
 
     if not target then
-        return false
+        return
     end
 
-    local room = state.getSelectedRoom()
     local clonePlacement = placementUtils.cloneItem(room, target.layer, target.item)
 
     if clonePlacement then
         setPlacement(clonePlacement)
+    end
+end
 
-        return true
+local function cloneHoveredItemHotkey(_, key, scancode, isrepeat)
+    local room = state.getSelectedRoom()
+
+    if isrepeat or not room then
+        return
     end
 
-    return false
+    local x, y = viewportHandler.getMousePosition()
+    local ui = require("ui")
+
+    if ui.root and ui.root:getChildAt(x, y) then
+        return
+    end
+
+    local cursorX, cursorY = toolUtils.getCursorPositionInRoom(x, y)
+
+    cloneHoveredItem(room, cursorX, cursorY)
 end
 
 local function updatePlacements(layer, sendEvent)
@@ -637,10 +652,7 @@ function tool.mouseclicked(x, y, button, istouch, presses)
             selectionUtils.sendContextMenuEvent(contextTargets, bestTarget, room)
 
         elseif button == objectCloneButton then
-            local room = state.getSelectedRoom()
-            local selections = selectionUtils.getContextSelections(room, tool.layer, tool.subLayer, cursorX, cursorY)
-
-            cloneSelection(selections)
+            cloneHoveredItem(state.getSelectedRoom(), cursorX, cursorY)
         end
     end
 end
@@ -681,6 +693,10 @@ end
 
 function tool.update(dt)
     updatePlacement()
+end
+
+function tool.load()
+    hotkeyHandler.addHotkey("tools.placement", configs.hotkeys.placementCloneObject, cloneHoveredItemHotkey)
 end
 
 function tool.selected()
