@@ -499,6 +499,8 @@ menubar.menubar = {
         {"ghost_show_player_hitbox", ghost.togglePlayerHitbox, "checkbox", ghost.getPlayerHitbox},
         {"ghost_show_holdables", ghost.toggleHoldables, "checkbox", ghost.getHoldables},
         {},
+        {"ghost_options", function() require("ui.ghost_options").show() end},
+        {},
         {"ghost_clear", ghost.clear},
     }},
     -- Only add if enabled

@@ -40,6 +40,11 @@ local OPACITY = 0.33
 local HITBOX_OPACITY = 0.66
 local HEARTBEAT_INTERVAL = 3
 local DATA_INTERVAL = 1
+local frameOptions = {[1]=true, [3]=true, [5]=true, [15]=true}
+local refreshOptions = {[100]=true, [250]=true, [500]=true, [1000]=true, [2000]=true}
+local playerTime = 0
+local lastPlayerContent
+local lastMap
 
 local playerStates = {}
 local holdableStates = {}
@@ -76,10 +81,23 @@ local function readStateFile(name)
     return content
 end
 
+function ghost.getPlayerTiming()
+    local frames = configs.ghost.sampleFrames
+    local ms = configs.ghost.refreshMs
+    if ms == nil and configs.ghost.fastPlayerRefresh == true then
+        ms = 250
+    end
+    return frameOptions[frames] and frames or 5, refreshOptions[ms] and ms or 1000
+end
+
 local function touchHeartbeat()
     local handle = io.open(gamePath("loennOpen"), "w")
 
     if handle then
+        local frames, ms = ghost.getPlayerTiming()
+        if frames ~= 5 or ms ~= 1000 then
+            handle:write(string.format("frames=%d;playerMs=%d", frames, ms))
+        end
         handle:close()
     end
 end
@@ -104,8 +122,9 @@ local function parsePlayerStates(content)
 
     local count = tonumber(lines[1] and lines[1]:match("^(%d+)"))
 
-    if not count then
-        return states
+    -- Older writers truncate in place. Keep the last complete snapshot during a write.
+    if not count or count ~= #lines - 1 or content:sub(-1) ~= "\n" then
+        return nil
     end
 
     for index = 2, count + 1 do
@@ -116,7 +135,7 @@ local function parsePlayerStates(content)
             local x = tonumber(values[3])
             local y = tonumber(values[4])
 
-            if id and x and y then
+            if id and x and y and #values == 8 then
                 table.insert(states, {
                     id = id,
                     roomName = values[2] or "",
@@ -131,7 +150,7 @@ local function parsePlayerStates(content)
         end
     end
 
-    return states
+    return #states == count and states or nil
 end
 
 local function parseHoldableStates(content)
@@ -420,6 +439,7 @@ end
 
 local function rebuild()
     batch:clear()
+    lastMap = loadedState.map
 
     local room = loadedState.getSelectedRoom()
 
@@ -440,34 +460,39 @@ function ghost.update(dt)
     heartbeatTime = heartbeatTime + dt
 
     if heartbeatTime >= HEARTBEAT_INTERVAL then
-        heartbeatTime = heartbeatTime - HEARTBEAT_INTERVAL
+        heartbeatTime = heartbeatTime % HEARTBEAT_INTERVAL
         touchHeartbeat()
     end
 
     dataTime = dataTime + dt
+    playerTime = playerTime + dt
+    local _, ms = ghost.getPlayerTiming()
+    local interval = ms / 1000
+    local refresh = dataTime >= DATA_INTERVAL
+
+    if playerTime >= interval then
+        playerTime = playerTime % interval
+        local content = readStateFile("PlayerStatePath.txt")
+        if content and content ~= lastPlayerContent then
+            local states = parsePlayerStates(content)
+            if states then
+                playerStates = states
+                lastPlayerContent = content
+                refresh = true
+            end
+        end
+    end
 
     if dataTime >= DATA_INTERVAL then
-        dataTime = dataTime - DATA_INTERVAL
-
-        local playerContent = readStateFile("PlayerStatePath.txt")
+        dataTime = dataTime % DATA_INTERVAL
         local holdableContent = readStateFile("HoldableStatePath.txt")
-
-        if playerContent then
-            playerStates = parsePlayerStates(playerContent)
-        end
-
         if holdableContent then
             holdableStates = parseHoldableStates(holdableContent)
-        end
-
-        if loadedState.getSelectedRoom() then
-            rebuild()
         end
     end
 
     local room = loadedState.getSelectedRoom()
-
-    if room and room.name ~= lastRoomName then
+    if room and (refresh or room.name ~= lastRoomName or lastMap ~= loadedState.map) then
         rebuild()
     end
 end
@@ -489,6 +514,7 @@ function ghost.draw()
 end
 
 function ghost.clear()
+    lastPlayerContent = nil
     playerStates = {}
     holdableStates = {}
     batch:clear()
@@ -502,6 +528,19 @@ end
 
 local function saveConfig()
     require("utils.config").writeConfig(configs, true)
+end
+
+function ghost.setPlayerTiming(frames, ms)
+    if not frameOptions[frames] or not refreshOptions[ms] then
+        return false
+    end
+
+    configs.ghost.sampleFrames = frames
+    configs.ghost.refreshMs = ms
+    configs.ghost.fastPlayerRefresh = nil
+    playerTime = 0
+    saveConfig()
+    return true
 end
 
 local function toggle(key)
