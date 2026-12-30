@@ -973,7 +973,15 @@ local function getMaterialScore(item, searchParts, caseSensitive, fuzzy)
 
             if item.alternativeNames then
                 for _, altName in ipairs(item.alternativeNames) do
-                    local altScore = textSearching.searchScore(altName, search, caseSensitive, fuzzy)
+                    local altText = altName
+                    local altCaseSensitive = caseSensitive
+
+                    if altText:sub(1, 1) == "=" then
+                        altText = altText:sub(2)
+                        altCaseSensitive = false
+                    end
+
+                    local altScore = textSearching.searchScore(altText, search, altCaseSensitive, fuzzy)
 
                     if altScore and (not partScore or altScore > partScore) then
                         partScore = altScore
@@ -1014,6 +1022,26 @@ local function getMaterialScore(item, searchParts, caseSensitive, fuzzy)
     end
 
     return totalScore
+end
+
+local function matchesExactSearchAlias(item, search)
+    local normalizedSearch = string.lower((string.gsub(search, "%s+", "")))
+
+    if normalizedSearch == "" then
+        return false
+    end
+
+    for _, alternativeName in ipairs(item.alternativeNames or {}) do
+        if alternativeName:sub(1, 1) == "=" then
+            local normalizedAlias = string.lower((string.gsub(alternativeName:sub(2), "%s+", "")))
+
+            if normalizedAlias == normalizedSearch then
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 local function prepareMaterialSearch(search)
@@ -1314,6 +1342,7 @@ local function filterMaterialItems(items, search, options)
     end
 
     local keep = {}
+    local exactMatches = {}
     local favoritesHeader
     local currentTool = toolHandler.currentTool
     local debugSearch = currentTool and currentTool.name == "debug"
@@ -1355,6 +1384,10 @@ local function filterMaterialItems(items, search, options)
                 item._filterScore = score
                 keep[item] = true
 
+                if not hasModSearch and not hasAttributeFilters and matchesExactSearchAlias(item, search) then
+                    exactMatches[item] = true
+                end
+
                 -- Favorites are not part of the tree, so keep their own root row with them
                 if item.isFavoritesGroup and favoritesHeader then
                     keep[favoritesHeader] = true
@@ -1363,6 +1396,22 @@ local function filterMaterialItems(items, search, options)
                 for _, ancestor in ipairs(item.ancestors or {}) do
                     keep[ancestor] = true
                 end
+            end
+        end
+    end
+
+    if next(exactMatches) then
+        keep = {}
+
+        for item in pairs(exactMatches) do
+            keep[item] = true
+
+            if item.isFavoritesGroup and favoritesHeader then
+                keep[favoritesHeader] = true
+            end
+
+            for _, ancestor in ipairs(item.ancestors or {}) do
+                keep[ancestor] = true
             end
         end
     end
