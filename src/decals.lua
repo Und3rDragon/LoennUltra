@@ -282,7 +282,7 @@ local function dragResizeSelection(room, layer, selection, offsetX, offsetY, dir
 
         local newAbsScale = absScale + offset / textureSize
 
-        if newAbsScale < 0.01 or newAbsScale > 16 then
+        if newAbsScale < 0.01 then
             return false
         end
 
@@ -330,14 +330,14 @@ function decals.resizeSelection(room, layer, selection, offsetX, offsetY, direct
         decal.scaleX = math.max(absX / 2, 1.0) * signX
 
     elseif offsetX > 0 then
-        decal.scaleX = math.min(absX * 2, 2^4) * signX
+        decal.scaleX = absX * 2 * signX
     end
 
     if offsetY < 0 then
         decal.scaleY = math.max(absY / 2, 1.0) * signY
 
     elseif offsetY > 0 then
-        decal.scaleY = math.min(absY * 2, 2^4) * signY
+        decal.scaleY = absY * 2 * signY
     end
 
     if offsetX ~= 0 or offsetY ~= 0 then

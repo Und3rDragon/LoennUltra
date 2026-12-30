@@ -127,10 +127,10 @@ function transform.groupFrame(members)
         end
         -- A collapsed local axis stays collapsed under a group transform.
         if sx > 0 then
-            frame.minX, frame.maxX = math.max(frame.minX, 0.01 / sx), math.min(frame.maxX, 16 / sx)
+            frame.minX = math.max(frame.minX, 0.01 / sx)
         end
         if sy > 0 then
-            frame.minY, frame.maxY = math.max(frame.minY, 0.01 / sy), math.min(frame.maxY, 16 / sy)
+            frame.minY = math.max(frame.minY, 0.01 / sy)
         end
     end
     frame.hw, frame.hh = (right - left) / 2, (bottom - top) / 2
@@ -305,15 +305,15 @@ function transform.beginIndependent(drag, members)
     for _, member in ipairs(members) do
         local before = member.before
         local sx, sy = math.abs(before.scaleX or 1), math.abs(before.scaleY or 1)
-        if drag.ix ~= 0 and (sx < 0.01 or sx > 16) or drag.iy ~= 0 and (sy < 0.01 or sy > 16) then
+        if (drag.ix ~= 0 and sx < 0.01) or (drag.iy ~= 0 and sy < 0.01) then
             drag.blocked = true
             return
         end
         if drag.ix ~= 0 then
-            minX, maxX = math.max(minX, 0.01 / sx), math.min(maxX, 16 / sx)
+            minX = math.max(minX, 0.01 / sx)
         end
         if drag.iy ~= 0 then
-            minY, maxY = math.max(minY, 0.01 / sy), math.min(maxY, 16 / sy)
+            minY = math.max(minY, 0.01 / sy)
         end
     end
     local dx, dy = math.abs(drag.before.scaleX or 1), math.abs(drag.before.scaleY or 1)
@@ -384,7 +384,7 @@ local function resizeAxis(initial, direction, size, delta, step, deadBand, minim
     end
 
     local candidate = (extent + snapped) / (size * direction)
-    return side * math.max(minimum or 0.01, math.min(maximum or 16, side * candidate))
+    return side * math.max(minimum or 0.01, math.min(maximum or math.huge, side * candidate))
 end
 
 local function proportionalResize(drag, dx, dy, step, deadBand)
@@ -405,7 +405,7 @@ local function proportionalResize(drag, dx, dy, step, deadBand)
     local sideX = resizeSign(sx, drag.ix, x, deadBand)
     local sideY = resizeSign(sy, drag.iy, y, deadBand)
     local minimum = 0.01 / math.min(math.abs(sx), math.abs(sy))
-    local maximum = 16 / math.max(math.abs(sx), math.abs(sy))
+    local maximum = math.huge
     if drag.minimum then
         minimum, maximum = drag.minimum, drag.maximum
     elseif drag.frame.minX then
