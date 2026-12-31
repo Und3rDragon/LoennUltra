@@ -1184,6 +1184,21 @@ function stylegroundWindow.endAutoEdit(interactionData)
     snapshotStyleState(map, session.before, after, "Edit styleground")
 end
 
+function stylegroundWindow.finishRoomReferenceEdit(map)
+    if currentInteractionData and currentInteractionData.map == map then
+        stylegroundWindow.endAutoEdit(currentInteractionData)
+    end
+end
+
+function stylegroundWindow.refreshRoomReferences(map)
+    local data = currentInteractionData
+    if data and data.map == map and data.rebuildListItems then
+        data.rebuildListItems()
+        stylegroundWindow.updateStylegroundForm(data)
+        stylegroundWindow.updateStylegroundPreview(data)
+    end
+end
+
 local function changeStyleForeground(interactionData)
     local listTarget = interactionData.listTarget
     local currentListElement = interactionData.stylegroundListElement

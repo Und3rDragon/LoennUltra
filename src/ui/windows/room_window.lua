@@ -10,6 +10,9 @@ local form = require("ui.forms.form")
 local formUtils = require("ui.utils.forms")
 local roomEditor = require("ui.room_editor")
 local roomStruct = require("structs.room")
+local roomReferences = require("room_references")
+local snapshotStruct = require("structs.snapshot")
+local utf8 = require("utf8")
 local tilesStruct = require("structs.tiles")
 local objectTilesStruct = require("structs.object_tiles")
 local snapshotUtils = require("snapshot_utils")
@@ -193,7 +196,84 @@ local function handleCheckpoint(room, hasCheckpoint)
     end
 end
 
-local function saveRoomCallback(formFields, room, editing, usingPixels)
+local function roomReferenceSchema(side)
+    local handlers = {
+        entities = require("entities").getHandler,
+        triggers = require("triggers").getHandler
+    }
+    local effects = require("effects")
+    return {
+        side = side,
+        fieldTypes = form.registeredFieldTypes,
+        fieldInformation = function(layer, item)
+            local information
+            if layer == "style" then
+                if item._type ~= "effect" then
+                    return {}
+                end
+                information = effects.fieldInformation
+            else
+                local handler = handlers[layer](item)
+                information = handler and handler.fieldInformation
+            end
+            if type(information) == "function" then
+                local ok, result = pcall(function()
+                    return information(utils.deepcopy(item))
+                end)
+                if ok and type(result) == "table" then
+                    return result
+                end
+            elseif type(information) == "table" then
+                return information
+            end
+            return {}
+        end
+    }
+end
+
+local function applyRoomReferences(map, changes, direction, side)
+    local affectedRooms, stylesChanged = roomReferences.apply(map, changes, direction, side)
+    for affectedRoom in pairs(affectedRooms) do
+        celesteRender.invalidateRoomCache(affectedRoom)
+        celesteRender.forceRoomBatchRender(affectedRoom, loadedState)
+        sceneHandler.sendEvent("editorRoomChanged", affectedRoom)
+    end
+    if stylesChanged then
+        require("ui.windows.stylegrounds_window").refreshRoomReferences(map)
+    end
+end
+
+local function notifyRoomRename(count, warnings)
+    local language = languageRegistry.getLanguage()
+    local labels = language.ui.room_window
+    local summary = string.format(tostring(labels.rename_references), count)
+    notifications.clearNotifications("roomRenameReferences")
+    if #warnings == 0 then
+        notifications.notify(summary)
+        return
+    end
+
+    local heading = string.format(tostring(labels.rename_uncertain), #warnings)
+    notifications.notify(function(popup)
+        local content = {uiElements.label(summary), uiElements.label(heading)}
+        for index = 1, math.min(3, #warnings) do
+            local line = warnings[index]:gsub("[\r\n]", " ")
+            local limit = utf8.offset(line, 61)
+            content[#content + 1] = uiElements.label(limit and (line:sub(1, limit - 1) .. "…") or line)
+        end
+        content[#content + 1] = uiElements.row({
+            uiElements.button(tostring(labels.rename_copy), function()
+                love.system.setClipboardText(heading .. "\n" .. table.concat(warnings, "\n"))
+            end),
+            uiElements.button(tostring(language.ui.button.close), function()
+                popup:close()
+            end)
+        })
+        return uiElements.column(content)
+    end, -1, {clearSameTag = true, tag = "roomRenameReferences"})
+end
+
+local function saveRoomCallback(formFields, room, editing, usingPixels, closeOnReplay)
     local newRoomData = form.getFormData(formFields)
 
     -- Restore tile to pixel values
@@ -215,8 +295,18 @@ local function saveRoomCallback(formFields, room, editing, usingPixels)
     newRoomData.height = math.max(8, newRoomData.height)
 
     if editing then
+        local map = loadedState.map
+        local side = loadedState.side
         local previousName = room.name
-        local targetRoom = loadedState.getRoomByName(room.name)
+        local targetRoom = map and roomReferences.findRoom(map, previousName)
+        if not targetRoom then
+            return
+        end
+
+        local renamed = previousName ~= newRoomData.name
+        if renamed then
+            require("ui.windows.stylegrounds_window").finishRoomReferenceEdit(map)
+        end
         local before = utils.deepcopy(targetRoom)
 
         local deltaWidth = math.ceil((newRoomData.width - before.width) / 8)
@@ -233,9 +323,35 @@ local function saveRoomCallback(formFields, room, editing, usingPixels)
 
         handleCheckpoint(targetRoom, newRoomData.checkpoint)
 
-        local snapshot = snapshotUtils.roomSnapshot(targetRoom, "Edited room", before, utils.deepcopy(targetRoom))
+        local changes, localChanges, warnings
+        if renamed then
+            changes, localChanges, warnings = roomReferences.collect(
+                map, targetRoom, previousName, targetRoom.name, roomReferenceSchema(side))
+            roomReferences.apply(map, localChanges, "after")
+        end
 
+        local snapshot = snapshotUtils.roomSnapshot(targetRoom, "Edited room", before, utils.deepcopy(targetRoom), false, true)
+        if renamed then
+            local roomSnapshot = snapshot
+            local description = tostring(languageRegistry.getLanguage().ui.room_window.rename_history)
+            local function replay(action, direction)
+                action(roomSnapshot.data)
+                applyRoomReferences(map, changes, direction, side)
+                mapItemUtils.sortRoomList(map)
+                closeOnReplay()
+            end
+
+            snapshot = snapshotStruct.create(description, {}, function()
+                replay(roomSnapshot.backward, "before")
+            end, function()
+                replay(roomSnapshot.forward, "after")
+            end)
+        end
         history.addSnapshot(snapshot)
+        if renamed then
+            applyRoomReferences(map, changes, "after", side)
+            notifyRoomRename(#changes + #localChanges, warnings)
+        end
         celesteRender.invalidateRoomCache(previousName)
         celesteRender.invalidateRoomCache(targetRoom)
         celesteRender.forceRoomBatchRender(targetRoom, loadedState)
@@ -418,7 +534,14 @@ function roomWindow.createRoomWindow(room, editing)
                 return true
             end,
             callback = function(formFields)
-                saveRoomCallback(formFields, room, editing, usingPixels)
+                saveRoomCallback(formFields, room, editing, usingPixels, function()
+                    if window.parent then
+                        widgetUtils.closeWindow(window)
+                    end
+                end)
+                if editing then
+                    fieldInformation.name.editedRoom = room.name
+                end
                 widgetUtils.setWindowTitle(window, getWindowTitle(language, room, editing))
                 form.formDataSaved(formFields)
 

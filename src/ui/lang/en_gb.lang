@@ -371,6 +371,10 @@ ui.room_window.save_changes_create=Create room
 ui.room_window.save_changes_update=Update room
 ui.room_window.close_window=Close window
 ui.room_window.room_too_large=Room size is too large (%s x %s tiles), cannot create
+ui.room_window.rename_history=Rename room and update references
+ui.room_window.rename_references=Room renamed. Updated %d references.
+ui.room_window.rename_uncertain=%d items to review
+ui.room_window.rename_copy=Copy full list
 
 
 # About Window

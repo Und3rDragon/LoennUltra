@@ -216,9 +216,15 @@ end
 
 -- TODO - Does this always need to redraw?
 local function applyRoomChanges(data, target, clearFirst)
-    local targetRoom = state.getRoomByName(data.room)
+    local targetRoom
+    if data.exactName then
+        targetRoom = state.map and require("room_references").findRoom(state.map, data.room)
+    else
+        targetRoom = state.getRoomByName(data.room)
+    end
 
     if targetRoom then
+        local oldName = targetRoom.name
         if clearFirst then
             table.clear(targetRoom)
         end
@@ -230,6 +236,9 @@ local function applyRoomChanges(data, target, clearFirst)
         -- The next undo or redo must look up the name we just restored.
         data.room = targetRoom.name
 
+        if oldName ~= targetRoom.name then
+            celesteRender.invalidateRoomCache(oldName)
+        end
         celesteRender.invalidateRoomCache(targetRoom)
         celesteRender.forceRoomBatchRender(targetRoom, state)
 
@@ -237,7 +246,7 @@ local function applyRoomChanges(data, target, clearFirst)
     end
 end
 
-function snapshotUtils.roomSnapshot(room, description, before, after, clearFirst)
+function snapshotUtils.roomSnapshot(room, description, before, after, clearFirst, exactName)
     local function forward(data)
         local room = applyRoomChanges(data, after, clearFirst)
 
@@ -255,7 +264,8 @@ function snapshotUtils.roomSnapshot(room, description, before, after, clearFirst
     end
 
     local data = {
-        room = room.name
+        room = room.name,
+        exactName = exactName
     }
 
     return snapshot.create(description, data, backward, forward)

@@ -597,6 +597,10 @@ ui.room_window.save_changes_create=创建房间
 ui.room_window.save_changes_update=更新房间
 ui.room_window.close_window=关闭窗口
 ui.room_window.room_too_large=房间尺寸过大（%s x %s 格），无法创建
+ui.room_window.rename_history=重命名房间并更新引用
+ui.room_window.rename_references=房间已改名，已更新 %d 处引用。
+ui.room_window.rename_uncertain=有 %d 项需要核对
+ui.room_window.rename_copy=复制完整清单
 
 # About Window
 ui.about_window.title=关于
