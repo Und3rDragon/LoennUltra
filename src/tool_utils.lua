@@ -164,8 +164,8 @@ function toolUtils.sendLayerEvent(tool, layer, subLayer)
     sceneHandler.sendEvent("editorToolLayerChanged", tool, layer, subLayer)
 end
 
-function toolUtils.sendMaterialEvent(tool, layer, material)
-    sceneHandler.sendEvent("editorToolMaterialChanged", tool, layer, material)
+function toolUtils.sendMaterialEvent(tool, layer, material, revealSampledTile)
+    sceneHandler.sendEvent("editorToolMaterialChanged", tool, layer, material, revealSampledTile)
 end
 
 return toolUtils

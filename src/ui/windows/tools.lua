@@ -4582,16 +4582,60 @@ local function materialCallback(list, material)
     end
 end
 
-local function toolMaterialChangedCallback(self, tool, layer, material)
+local function findTileMaterialRow(items, material)
+    for _, item in ipairs(items) do
+        if not item.isHeader and not item.isButton and item.data == material then
+            return item
+        end
+    end
+end
+
+local function selectSampledTile(list, tool, layer, material)
+    local row = findTileMaterialRow(list.data, material)
+
+    if row then
+        list:setSelection(row, true)
+        lists.scrollSelectionVisible(list)
+        return
+    end
+
+    local allItems = list.unfilteredItems
+    local searchField = list.searchField
+    row = findTileMaterialRow(allItems, material)
+
+    if not row or not searchField or searchField:getText() == "" then
+        list:clearSelection()
+        return
+    end
+
+    list:setFilterText("", true)
+    toolUtils.setPersistenceSearch(tool, layer, "")
+    toolWindow.eventStates.searchTerm = ""
+    list:updateItems(allItems, row, nil, true)
+
+    ui.runLate(function()
+        if toolHandler.currentTool == tool and toolHandler.getLayer() == layer
+            and toolWindow.materialList == list and list.selected and list.selected.data == material then
+            lists.scrollSelectionVisible(list)
+        end
+    end)
+end
+
+local function toolMaterialChangedCallback(self, tool, layer, material, revealSampledTile)
     toolWindow.eventStates.layer = layer
     toolWindow.eventStates.material = material
 
     toolWindow.layerList:setSelection(subLayers.formatLayerName(layer, tool.subLayer), true)
 
-    local selectedMaterial = toolWindow.materialList:setSelection(material, true)
+    local list = toolWindow.materialList
 
-    if not selectedMaterial then
-        toolWindow.materialList:clearSelection()
+    if revealSampledTile and toolHandler.currentTool == tool and toolHandler.getLayer() == layer then
+        selectSampledTile(list, tool, layer, material)
+        return
+    end
+
+    if not list:setSelection(material, true) then
+        list:clearSelection()
     end
 end
 

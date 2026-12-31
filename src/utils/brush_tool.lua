@@ -113,11 +113,8 @@ function brushToolUtils.handleCloneClick(tool, x, y)
             material = brushHelper.getTile(room, tx + 1, ty + 1, tool.layer)
         end
 
-        if material ~= tool.material then
-            tool.material = material
-
-            toolUtils.sendMaterialEvent(tool, tool.layer, material)
-        end
+        tool.material = material
+        toolUtils.sendMaterialEvent(tool, tool.layer, material, true)
     end
 end
 
