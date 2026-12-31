@@ -25,7 +25,6 @@ local textSearching = require("utils.text_search")
 local utils = require("utils")
 local cursorUtils = require("utils.cursor")
 local keyboardHelper = require("utils.keyboard")
-local hotkeyHandler = require("hotkey_handler")
 local loadedState = require("loaded_state")
 local namePreviewFocus = require("ui.name_preview_focus")
 local subLayers = require("sub_layers")
@@ -5790,7 +5789,7 @@ local function materialSearchFieldChanged(element, new, old)
     toolUtils.setPersistenceSearch(tool, layer, new)
 end
 
-local function focusMaterialSearchHandler()
+function toolWindow.focusMaterialSearch()
     if toolWindow.materialSearch then
         widgetUtils.focusElement(toolWindow.materialSearch)
     end
@@ -5912,8 +5911,6 @@ function toolWindow.getWindow()
 
     -- The magic list scrolls by a fixed element size, which getMaterialItems keeps in sync with
     -- the current layer
-    hotkeyHandler.addHotkey("global", configs.ui.hotkeys.focusMaterialSearch, focusMaterialSearchHandler)
-
     -- Make sure lists are visually updated
     -- This does some extra logic to hide the lists if they are empty
     ui.runLate(function()

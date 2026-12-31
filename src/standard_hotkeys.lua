@@ -74,6 +74,12 @@ function hotkeys.addStandardHotkeys(hotkeyHandler)
     -- Window
     hotkeyHandler.addHotkey("global", configs.hotkeys.toggleFullscreen, windowUtils.toggleFullscreen)
 
+    -- Global hotkeys are cleared and rebuilt from this list when settings are applied, so the
+    -- material search focus hotkey must be registered here instead of inside the tool window.
+    hotkeyHandler.addHotkey("global", configs.ui.hotkeys.focusMaterialSearch, function()
+        require("ui/windows/tools").focusMaterialSearch()
+    end)
+
     -- Ghosts
     hotkeyHandler.addHotkey("global", "shift + c", ghost.clear)
 
@@ -86,4 +92,3 @@ function hotkeys.addStandardHotkeys(hotkeyHandler)
 end
 
 return hotkeys
-
