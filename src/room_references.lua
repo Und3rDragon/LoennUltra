@@ -41,6 +41,10 @@ local knownRoomFilters = {
     ["FrostHelper/GlobalEntityMarker"] = "rooms"
 }
 
+local knownRoomFiltersWithExclusions = {
+    ["Bitsbolts/GlobalRoomLoaderController"] = "rooms"
+}
+
 -- ContortHelper registers both classes under these exact aliases. The dream
 -- variant inherits the same destination fields from TeleportationTrigger.
 local contortRoomFields = {}
@@ -121,23 +125,34 @@ local function matchesFilter(term, name)
     return name:match("^" .. pattern .. "$") ~= nil
 end
 
-local function rewriteFilter(value, names)
-    local oldMatch, newMatch = false, false
+local function rewriteFilter(value, names, allowExclusions)
+    local oldMatch, newMatch, oldExcluded, newExcluded = false, false, false, false
     local ambiguousMatch = false
-    local safeName = not names.new:find("[,*]")
+    local safeName = not names.newGame:find("[,*]") and (not allowExclusions or names.newGame:sub(1, 1) ~= "!")
     local updated = value:gsub("[^,]+", function(term)
-        oldMatch = oldMatch or matchesFilter(term, names.oldGame)
+        local excluded = allowExclusions and term:sub(1, 1) == "!"
+        if excluded then
+            term = term:sub(2)
+            oldExcluded = oldExcluded or matchesFilter(term, names.oldGame)
+        else
+            oldMatch = oldMatch or matchesFilter(term, names.oldGame)
+        end
         ambiguousMatch = ambiguousMatch or term == names.old or term == names.oldGame
 
         if safeName and not term:find("*", 1, true) then
             term = replacement(term, names, true) or term
         end
 
+        if excluded then
+            newExcluded = newExcluded or matchesFilter(term, names.newGame)
+            return "!" .. term
+        end
         newMatch = newMatch or matchesFilter(term, names.newGame)
         return term
     end)
 
-    return updated, oldMatch ~= newMatch or (names.ambiguous or not safeName) and ambiguousMatch
+    local membershipChanged = (oldMatch and not oldExcluded) ~= (newMatch and not newExcluded)
+    return updated, membershipChanged or (names.ambiguous or not safeName) and ambiguousMatch
 end
 
 local function maybeReference(value, names)
@@ -150,6 +165,9 @@ local function maybeReference(value, names)
 
     for part in value:gmatch("[^,]+") do
         local text = part:match("^%s*(.-)%s*$")
+        if text:sub(1, 1) == "!" then
+            text = text:sub(2)
+        end
         if text == names.old or text == names.oldGame or text == "lvl_" .. names.oldGame then
             return true
         end
@@ -167,9 +185,11 @@ local function resolveField(item, key, value, info, fieldTypes, names)
         kind = "currentMapList"
     elseif kind == nil and key == knownRoomFilters[item._name] then
         kind = "currentMapFilter"
+    elseif kind == nil and key == knownRoomFiltersWithExclusions[item._name] then
+        kind = "currentMapFilterWithExclusions"
     end
-    if kind == "currentMapFilter" then
-        local updated, uncertain = rewriteFilter(value, names)
+    if kind == "currentMapFilter" or kind == "currentMapFilterWithExclusions" then
+        local updated, uncertain = rewriteFilter(value, names, kind == "currentMapFilterWithExclusions")
         return updated, nil, uncertain
     end
     if kind == "currentMapList" and not names.new:find(",") then
