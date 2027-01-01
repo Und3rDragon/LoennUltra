@@ -9,6 +9,7 @@ return {
     tooltipWaitDuration = 0,
     showEnglishPropertyNames = false,
     openMapPosition = "startRoom",
+    roomRenameReferenceScope = "all",
 
     -- Tools and Interactions
     toolActionButton = 1,

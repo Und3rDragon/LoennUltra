@@ -125,7 +125,7 @@ local function matchesFilter(term, name)
     return name:match("^" .. pattern .. "$") ~= nil
 end
 
-local function rewriteFilter(value, names, allowExclusions)
+local function rewriteFilter(value, names, allowExclusions, preserveStyleMatch)
     local oldMatch, newMatch, oldExcluded, newExcluded = false, false, false, false
     local ambiguousMatch = false
     local safeName = not names.newGame:find("[,*]") and (not allowExclusions or names.newGame:sub(1, 1) ~= "!")
@@ -150,6 +150,11 @@ local function rewriteFilter(value, names, allowExclusions)
         newMatch = newMatch or matchesFilter(term, names.newGame)
         return term
     end)
+
+    if preserveStyleMatch and not names.ambiguous and safeName and names.newGame ~= "" and oldMatch and not newMatch then
+        updated = updated .. (updated:sub(-1) == "," and "" or ",") .. names.newGame
+        newMatch = true
+    end
 
     local membershipChanged = (oldMatch and not oldExcluded) ~= (newMatch and not newExcluded)
     return updated, membershipChanged or (names.ambiguous or not safeName) and ambiguousMatch
@@ -222,7 +227,7 @@ local function scanStyles(map, side, names, changes, warnings, schema)
             for _, key in ipairs({"only", "exclude"}) do
                 local value = style[key]
                 if type(value) == "string" then
-                    local updated, uncertain = rewriteFilter(value, names)
+                    local updated, uncertain = rewriteFilter(value, names, false, true)
                     if updated ~= value then
                         changes[#changes + 1] = {
                             side = side, path = {unpack(path)}, key = key,
@@ -262,20 +267,27 @@ local function scanStyles(map, side, names, changes, warnings, schema)
     visit(map[side])
 end
 
-function roomReferences.collect(map, renamedRoom, oldName, newName, schema)
+function roomReferences.collect(map, renamedRoom, oldName, newName, schema, scope)
     local changes, localChanges, warnings = {}, {}, {}
-    if oldName == newName then
+    if oldName == newName or scope == "off" then
         return changes, localChanges, warnings
     end
 
     schema = schema or {}
     local names = makeNames(map, renamedRoom, oldName, newName)
-    scanStyles(map, "stylesFg", names, changes, warnings, schema)
-    scanStyles(map, "stylesBg", names, changes, warnings, schema)
+    if scope ~= "objects" then
+        scanStyles(map, "stylesFg", names, changes, warnings, schema)
+        scanStyles(map, "stylesBg", names, changes, warnings, schema)
+    end
+
+    if scope == "styles" then
+        table.sort(warnings)
+        return changes, localChanges, warnings
+    end
 
     local side = schema.side
     local mode = side and side.map == map and side.meta and side.meta.mode
-    if mode and maybeReference(mode.StartLevel, names) then
+    if scope ~= "objects" and mode and maybeReference(mode.StartLevel, names) then
         local updated = replacement(mode.StartLevel, names, true)
         if updated and updated ~= mode.StartLevel then
             changes[#changes + 1] = {startLevel = true, before = mode.StartLevel, after = updated}

@@ -324,9 +324,10 @@ local function saveRoomCallback(formFields, room, editing, usingPixels, closeOnR
         handleCheckpoint(targetRoom, newRoomData.checkpoint)
 
         local changes, localChanges, warnings
+        local referenceScope = configs.editor.roomRenameReferenceScope
         if renamed then
             changes, localChanges, warnings = roomReferences.collect(
-                map, targetRoom, previousName, targetRoom.name, roomReferenceSchema(side))
+                map, targetRoom, previousName, targetRoom.name, roomReferenceSchema(side), referenceScope)
             roomReferences.apply(map, localChanges, "after")
         end
 
@@ -350,7 +351,9 @@ local function saveRoomCallback(formFields, room, editing, usingPixels, closeOnR
         history.addSnapshot(snapshot)
         if renamed then
             applyRoomReferences(map, changes, "after", side)
-            notifyRoomRename(#changes + #localChanges, warnings)
+            if referenceScope ~= "off" then
+                notifyRoomRename(#changes + #localChanges, warnings)
+            end
         end
         celesteRender.invalidateRoomCache(previousName)
         celesteRender.invalidateRoomCache(targetRoom)

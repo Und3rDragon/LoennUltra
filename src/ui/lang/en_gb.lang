@@ -237,6 +237,12 @@ settings.ui.theme.attribute.themeName=Theme
 settings.ui.theme.attribute.uiScale=UI Scale
 settings.ui.lists.attribute.shrinkToFit=Adapt List Width to Content
 settings.editor.attribute.showEnglishPropertyNames=Show English property names
+settings.editor.attribute.roomRenameReferenceScope=Room Rename Sync Scope
+settings.editor.description.roomRenameReferenceScope=Update supported references in this map when renaming a room.\n- All: Entities, triggers, foreground and background effects, and the starting room.\n- Entities and Triggers Only: Update those objects only.\n- Stylegrounds Only: Update foreground and background effects only.\n- Turn Off Rename Sync: Change only the room name.
+settings.editor.roomRenameReferenceOption.all=All
+settings.editor.roomRenameReferenceOption.objects=Entities and Triggers Only
+settings.editor.roomRenameReferenceOption.styles=Stylegrounds Only
+settings.editor.roomRenameReferenceOption.off=Turn Off Rename Sync
 
 settings.ui.theme.description.themeName=Visual theme used by Clöver. Additional themes can be added through plugins.
 settings.ui.theme.description.uiScale=Scale of user interface elements.\nRequires restart for some elements.

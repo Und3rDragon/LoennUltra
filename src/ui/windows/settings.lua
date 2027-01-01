@@ -96,6 +96,7 @@ local defaultTabForms = {
                 title = "ui.settings_window.group.editor.tools",
                 fieldOrder = {
                     "editor.toolsPersistUsingGroup",
+                    "editor.roomRenameReferenceScope",
                 }
             },
             {
@@ -710,6 +711,11 @@ local defaultFieldInformation = {
         showAlpha = true
     },
 
+    ["editor.roomRenameReferenceScope"] = {
+        fieldType = "string",
+        editable = false
+    },
+
     ["editor.triggerFillColor"] = {
         fieldType = "color",
         showAlpha = true,
@@ -941,6 +947,13 @@ function settingsWindow.editSettings()
     end
 
     fieldInformation["general.language"].options = languageRegistry.getLanguageOptions()
+    local roomRenameOptions = language.settings.editor.roomRenameReferenceOption
+    fieldInformation["editor.roomRenameReferenceScope"].options = {
+        {tostring(roomRenameOptions.all), "all"},
+        {tostring(roomRenameOptions.objects), "objects"},
+        {tostring(roomRenameOptions.styles), "styles"},
+        {tostring(roomRenameOptions.off), "off"}
+    }
     fieldInformation["ui.searching.searchCaseSensitive"].options = {
         {searchOptionLabel("contextual", "Contextual"), "contextual"},
         {searchOptionLabel("always", "Always"), "always"},
