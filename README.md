@@ -2,9 +2,9 @@
 
 99% of Clöver's improvements over vanilla Loenn were vibecoded. If you made a map with this editor, please tick the "AI used" field as ***Major*** when uploading to GameBanana :)
 
-Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartographers/Loenn) 的一个分支，fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支（v1.1.10）。保留原版全部功能，在此基础上改善中文支持、macOS Apple Silicon 支持、素材面板的信息展示、大图性能与插件兼容性。
+Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartographers/Loenn) 的一个分支，fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支。保留原版全部功能，在此基础上改善中文支持、macOS Apple Silicon 支持、素材面板的信息展示、大图性能与插件兼容性。
 
-> 原名 **Loenn Ultra**，v1.1.20 起更名为 Clöver。v1.1.20 之前的下载包文件名前缀为 `LoennUltra-`，v1.1.20 起改为 `Clover-`。
+> Clöver 原名 **Loenn Ultra**。
 
 ---
 
@@ -35,27 +35,15 @@ Clöver 是 Celeste 地图编辑器 [Lönn](https://github.com/CelestialCartogra
 
 ### 编辑与制图
 
-#### v1.1.32 新功能
-
-- **房间改名时同步更新引用。** 重命名房间后，Clöver 会更新当前地图里受支持的房间引用，包括起始房间、部分背景效果和部分 Helper 的传送目标。撤销一次即可恢复房间名及这次一起更新的内容。
-- **选择框外观可以自定义。** 在「设置 → 编辑器 → 选择外观」中，可以分别调整选中对象的外框、填充和变换手柄的填充颜色。矩形实体与触发器的边缘也更容易拖住。感谢 @randomquantifier（[#47](https://github.com/djgrayon/LoennUltra/pull/47)）。
-- **触发器支持自定义配色。** 在「设置 → 编辑器 → 触发器」中，可以设置所有触发器的填充色和边框色以及透明度。留空时沿用原有配色。
-- **放置工具支持自定义克隆快捷键。** 在快捷键设置中找到「克隆对象（键盘）」，设置后即可用键盘克隆鼠标指向的对象。感谢 @randomquantifier（[#46](https://github.com/djgrayon/LoennUltra/pull/46)）。
-- **玩家残影可以调节采样和刷新频率。** 在「玩家残影 → 残影选项…」里可调整两项间隔。使用此功能时，请将随包提供的最新版 LoennHelper 放入 Celeste 的 Mods 文件夹。
-
-- **地图搜索**：从「编辑 → 地图搜索...」或按 `Alt + F` 打开，可在全部房间或当前房间按实体、触发器、ID、flag、房间、贴花、对话、Lua 过场、音效与贴图查找；点击结果即可跳转并选中目标，也可用「查找下一个」连续查找下一项。
-- **热重载**：贴图、砖块、Decal 与 Stylegrounds 修改后，切回编辑器会自动刷新；贴图热重载可在「设置 → 图形」中开启或关闭（默认关闭）。
-- **打开地图**：可设置打开时定位到起始房间，或直接显示整张地图（设置 → 编辑器 → 通用）。
-- **关闭地图**：文件菜单新增「关闭」，关闭当前地图但不退出编辑器；有未保存改动时会先确认。
-- **素材面板**：支持预览图、分级样式、拷贝资源路径、在文件管理器中打开；收藏条目标出来源 Mod；过长的触发器文本自动换行。
-- **贴花自由变换**：贴花的缩放和大小调整更加自由，并且增加了手柄用于自由旋转贴花。多选时可整组变换，也可分别变换
--  **界面翻新**：选中提示框不再是传统紫红，改成了更加清爽的配色提示框
-- **Stylegrounds**：支持直接拖拽添加背景层与效果。
-- **快捷入口**：菜单与工具栏显示当前快捷键，只有快捷键的操作也都有菜单入口；「编辑」菜单按「变换」「房间」分组。
-- **属性编辑器**：可显示可选的英文副标题；右键可复制实体 SID 与属性标识符。
-- **信息与调试**：按 `~` 打开信息面板，显示光标坐标、当前房间名与缩放倍率；调试工具可按名称查找实体与触发器并直接传送。
-- **界面设置**：界面字体和地图文字字号可分别设置，列表支持拖拽排序。
-- **目录入口**：「地图」菜单可直接打开本地数据目录和日志文件夹，方便备份与反馈问题。
+- **地图搜索**：在「编辑 → 地图搜索...」中按类型查找当前房间或整张地图里的内容。按 `Alt + F` 打开，输入后按回车列出全部结果，点击结果即可跳转，也可连续查找下一项。
+- **工具栏搜索与素材**：聚焦右侧搜索框筛选可放置的素材，支持预览、按来源分组和收藏。可复制素材路径、打开所在目录，或从画布中键取样砖块并定位到对应条目。
+- **房间与地图管理**：打开地图时可定位到起始房间或显示全图，关闭有未保存改动的地图时会先确认。房间改名可同步更新当前地图中受支持的起点、背景效果和传送引用，一次撤销即可一并还原。
+- **对象编辑与放置**：拖手柄缩放或旋转贴花，多选时可整组或分别变换。可拖动矩形实体和触发器的边缘调整大小，也可自定义快捷键克隆鼠标指向的对象。感谢 @randomquantifier 的[选择与缩放改进](https://github.com/djgrayon/LoennUltra/pull/47)和[克隆快捷键](https://github.com/djgrayon/LoennUltra/pull/46)。
+- **界面与配色**：可调整选择框、变换手柄和触发器的颜色与透明度，也可分别调整界面字体和地图文字字号。列表支持拖拽排序，过长的触发器文字自动换行。
+- **贴图与背景效果**：切回编辑器可以刷新修改过的贴图、砖块、贴花和背景效果。贴图热重载可在「设置 → 图形」开启，默认关闭。背景层和效果可直接拖拽添加。
+- **玩家残影**：安装随包提供的 LoennHelper 后，可在「玩家残影 → 残影选项…」调节轨迹疏密和刷新速度。
+- **属性与操作入口**：属性编辑器可显示英文副标题，右键可复制实体或属性标识。菜单和工具栏显示当前快捷键，「编辑」菜单按变换和房间分组。
+- **调试与日志**：按 `~` 查看坐标、房间和缩放倍率，可用调试工具查找实体或触发器并传送。「地图」菜单可打开本地数据和日志目录。
 
 ### 依赖检查
 
@@ -165,7 +153,7 @@ chmod +x Clöver.sh
 
 ## 关于本分支
 
-上游项目为 [Lönn](https://github.com/CelestialCartographers/Loenn)；本分支直接 fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支 `v1.1.10`（`b084a59`），该分支本身基于上游的 `ui-olympUI` 分支。`v1.1.10` 之后的改动均由本仓库维护。
+上游项目为 [Lönn](https://github.com/CelestialCartographers/Loenn)；本分支直接 fork 自 [LuckyBoy-7/Loenn](https://github.com/LuckyBoy-7/Loenn) 的 `better-loenn` 分支，该分支基于上游的 `ui-olympUI` 分支。
 
 本分支由社区维护，属于非官方分支，与 Celeste 开发团队、原版 Lönn 作者、`better-loenn` 分支作者均无隶属关系。原版 Lönn 的问题请提交至原仓库。
 
