@@ -77,6 +77,12 @@ function hotkeys.addStandardHotkeys(hotkeyHandler)
     -- Global hotkeys are cleared and rebuilt from this list when settings are applied, so the
     -- material search focus hotkey must be registered here instead of inside the tool window.
     hotkeyHandler.addHotkey("global", configs.ui.hotkeys.focusMaterialSearch, function()
+        local stylegroundsLoaded, stylegroundsWindow = pcall(require, "ui/windows/stylegrounds_window")
+
+        if stylegroundsLoaded and stylegroundsWindow.focusSearch and stylegroundsWindow.focusSearch() then
+            return
+        end
+
         require("ui/windows/tools").focusMaterialSearch()
     end)
 

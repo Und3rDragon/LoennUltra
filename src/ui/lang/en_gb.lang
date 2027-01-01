@@ -62,6 +62,7 @@ ui.styleground_window.window_title=Stylegrounds
 
 ui.styleground_window.tab_foreground=Foreground
 ui.styleground_window.tab_background=Background
+ui.styleground_window.search_placeholder=Search backgrounds...
 
 ui.styleground_window.preview.unknown_texture=No preview available
 ui.styleground_window.preview.no_preview=No preview available
@@ -315,7 +316,7 @@ settings.ui.hotkeys.attribute.focusMaterialSearch=Focus Toolbar Search
 settings.ui.searching.description.searchExitKey=Exit the toolbar search field and keep the current search text.
 settings.ui.searching.description.searchExitAndClearKey=Clear and exit the toolbar search field.
 settings.ui.searching.description.searchSelectKey=Select the current material and exit the toolbar search field.
-settings.ui.hotkeys.description.focusMaterialSearch=Focus the right sidebar search field to filter materials available in the current tool, such as entities, triggers or tiles.
+settings.ui.hotkeys.description.focusMaterialSearch=Focus the right sidebar search field to filter materials available in the current tool, such as entities, triggers or tiles. When the Stylegrounds window is open, focuses its background search instead.
 
 # Dependency Window
 ui.dependency_window.window_title=Dependencies

@@ -951,6 +951,45 @@ local function materialSortFunction(lhs, rhs)
     return lhsText < rhsText
 end
 
+-- Returns every occurrence, including overlapping ones: a later search term may only reuse the
+-- same text if another distinct occurrence is available.
+local function getTextOccurrences(text, search, caseSensitive)
+    if not text or text == "" or not search or search == "" then
+        return {}
+    end
+
+    if not caseSensitive then
+        text = text:lower()
+        search = search:lower()
+    end
+
+    local occurrences = {}
+    local start = 1
+
+    while true do
+        local first, last = string.find(text, search, start, true)
+
+        if not first then
+            break
+        end
+
+        table.insert(occurrences, {first = first, last = last})
+        start = first + 1
+    end
+
+    return occurrences
+end
+
+local function overlapsUsedText(occurrence, used)
+    for _, range in ipairs(used) do
+        if occurrence.first <= range.last and occurrence.last >= range.first then
+            return true
+        end
+    end
+
+    return false
+end
+
 -- TODO - Config for text vs textNoMods?
 -- TODO - Score checks could potentially be cached, for mod names there is a lot of redundant checks
 local function getMaterialScore(item, searchParts, caseSensitive, fuzzy)
@@ -960,18 +999,32 @@ local function getMaterialScore(item, searchParts, caseSensitive, fuzzy)
     end
 
     local totalScore = 0
+    local nameTexts
+    local usedRanges
 
-    -- Every term has to match (AND): "crystal flower" only finds entries matching both
+    -- Every term has to match (AND): "crystal flower" only finds entries matching both.
+    -- For non-fuzzy searches each term also needs its own occurrence, so repeating a word
+    -- (for example "trigger trigger") cannot keep matching the same "Trigger" suffix.
     for _, part in ipairs(searchParts) do
         local partScore = nil
 
         if part.mode == "name" then
             local search = part.text
-            local text = item.textNoMods or ""
-            partScore = textSearching.searchScore(text, search, caseSensitive, fuzzy)
 
-            if item.alternativeNames then
-                for _, altName in ipairs(item.alternativeNames) do
+            if not nameTexts then
+                nameTexts = {}
+                usedRanges = {}
+
+                local function addNameText(text, textCaseSensitive)
+                    if text and text ~= "" then
+                        table.insert(nameTexts, {text = text, caseSensitive = textCaseSensitive})
+                        table.insert(usedRanges, {})
+                    end
+                end
+
+                addNameText(item.textNoMods or "", caseSensitive)
+
+                for _, altName in ipairs(item.alternativeNames or {}) do
                     local altText = altName
                     local altCaseSensitive = caseSensitive
 
@@ -980,12 +1033,49 @@ local function getMaterialScore(item, searchParts, caseSensitive, fuzzy)
                         altCaseSensitive = false
                     end
 
-                    local altScore = textSearching.searchScore(altText, search, altCaseSensitive, fuzzy)
+                    addNameText(altText, altCaseSensitive)
+                end
+            end
 
-                    if altScore and (not partScore or altScore > partScore) then
-                        partScore = altScore
+            if fuzzy then
+                for _, candidate in ipairs(nameTexts) do
+                    local score = textSearching.searchScore(candidate.text, search, candidate.caseSensitive, true)
+
+                    if score and (not partScore or score > partScore) then
+                        partScore = score
                     end
                 end
+
+            else
+                local bestTextIndex
+                local bestOccurrence
+
+                for textIndex, candidate in ipairs(nameTexts) do
+                    local baseScore = textSearching.searchScore(candidate.text, search, candidate.caseSensitive, false)
+
+                    if baseScore then
+                        local occurrences = getTextOccurrences(candidate.text, search, candidate.caseSensitive)
+                        local used = usedRanges[textIndex]
+
+                        for _, occurrence in ipairs(occurrences) do
+                            if not overlapsUsedText(occurrence, used) then
+                                local score = baseScore - (occurrence.first - occurrences[1].first)
+
+                                if not partScore or score > partScore then
+                                    partScore = score
+                                    bestTextIndex = textIndex
+                                    bestOccurrence = occurrence
+                                end
+                            end
+                        end
+                    end
+                end
+
+                if not partScore then
+                    return nil
+                end
+
+                table.insert(usedRanges[bestTextIndex], bestOccurrence)
             end
 
         elseif part.mode == "modName" then

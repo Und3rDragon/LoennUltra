@@ -10,6 +10,7 @@ local loadedState = require("loaded_state")
 local configs = require("configs")
 local persistence = require("persistence")
 local keyboardHelper = require("utils.keyboard")
+local utf8 = require("utf8")
 local languageRegistry = require("language_registry")
 local stylegroundEditor = require("ui.styleground_editor")
 local history = require("history")
@@ -2548,6 +2549,226 @@ local function findStylegroundListItem(list, style)
     end
 end
 
+local function parseStylegroundSearchQuery(query)
+    query = query or ""
+
+    local lowerQuery = query:lower()
+
+    if lowerQuery:sub(1, 5) == "only:" then
+        return "only", utils.trim(query:sub(6))
+
+    elseif lowerQuery:sub(1, 8) == "exclude:" then
+        return "exclude", utils.trim(query:sub(9))
+
+    elseif lowerQuery:sub(1, 4) == "tag:" then
+        return "tag", utils.trim(query:sub(5))
+
+    elseif lowerQuery:sub(1, 5) == "flag:" then
+        return "flag", utils.trim(query:sub(6))
+
+    elseif lowerQuery:sub(1, 8) == "notflag:" then
+        return "notflag", utils.trim(query:sub(9))
+    end
+
+    return "text", query
+end
+
+-- only:/exclude:/tag:/flag:/notflag: filter the corresponding field text literally. Values such
+-- as %oceanBG are styleground rules, not necessarily actual room names, so consulting the map's
+-- room list would wrongly hide them. The default "*" does not match a specific query like bgTest.
+local function filterStylegroundsByField(items, field, argument)
+    local needle = argument:lower()
+    local filtered = {}
+
+    for _, item in ipairs(items or {}) do
+        local style = item.data and item.data.style
+        local value = style and style[field]
+
+        if value == nil then
+            value = field == "only" and "*" or ""
+        end
+
+        if type(value) == "string" and value:lower():find(needle, 1, true) then
+            table.insert(filtered, item)
+        end
+    end
+
+    return filtered
+end
+
+-- Returns non-overlapping matches in the same order as the visible list rows. The text query
+-- is matched literally and case-insensitively against each row's displayed text.
+local function getStylegroundSearchMatches(list)
+    local state = list and list.stylegroundSearch
+    local query = state and state.query or ""
+    local matches = {}
+
+    if query == "" or state.mode ~= "text" then
+        return matches
+    end
+
+    local needle = query:lower()
+
+    for _, item in ipairs(list.children or {}) do
+        local label = item.label
+        local text = label and item.data and item.data.style and label:getText()
+
+        if text and text ~= "" then
+            local haystack = text:lower()
+            local start = 1
+
+            while true do
+                local first, last = string.find(haystack, needle, start, true)
+
+                if not first then
+                    break
+                end
+
+                table.insert(matches, {item = item, first = first, last = last})
+                start = last + 1
+            end
+        end
+    end
+
+    return matches
+end
+
+local function selectStylegroundSearchMatch(list, matches, index)
+    local state = list.stylegroundSearch
+    local match = matches[index]
+
+    state.current = index
+
+    if not match then
+        return
+    end
+
+    local style = match.item.data.style
+
+    if list.setStyleSelection then
+        list:setStyleSelection({[style] = true}, style)
+    end
+
+    listWidgets.scrollSelectionVisible(list)
+    list:repaint()
+end
+
+local function moveStylegroundSearch(list, direction)
+    local state = list and list.stylegroundSearch
+
+    if not state or state.query == "" or state.mode ~= "text" then
+        return
+    end
+
+    local matches = getStylegroundSearchMatches(list)
+
+    if #matches == 0 then
+        state.current = 0
+
+        return
+    end
+
+    local current = math.max(1, math.min(state.current or 1, #matches))
+    current = ((current - 1 + direction) % #matches) + 1
+
+    selectStylegroundSearchMatch(list, matches, current)
+end
+
+-- Draws the match backgrounds after the normal rows, then repaints only the matched characters
+-- on top so they stay readable even on the selected row.
+local function drawStylegroundSearchHighlights(list)
+    local state = list.stylegroundSearch
+    local query = state and state.query or ""
+
+    if query == "" or state.mode ~= "text" then
+        return
+    end
+
+    local needle = query:lower()
+    local matchIndex = 0
+
+    love.graphics.push("all")
+
+    for _, item in ipairs(list.children or {}) do
+        local label = item.label
+        local text = label and item.data and item.data.style and label:getText()
+
+        if text and text ~= "" and label.screenX and label.screenY then
+            local haystack = text:lower()
+            local font = label.style.font
+            local start = 1
+
+            while true do
+                local first, last = string.find(haystack, needle, start, true)
+
+                if not first then
+                    break
+                end
+
+                matchIndex += 1
+
+                local x1 = label.screenX + font:getWidth(text:sub(1, first - 1))
+                local x2 = label.screenX + font:getWidth(text:sub(1, last))
+                local color = matchIndex == state.current and {1.0, 0.5, 0.08, 1.0}
+                    or {1.0, 0.8, 0.22, 1.0}
+                local height = math.max(font:getHeight(), label.height or 0) + 2
+
+                love.graphics.setColor(color[1], color[2], color[3], color[4])
+                love.graphics.rectangle("fill", x1 - 1, label.screenY - 1, x2 - x1 + 2, height, 2, 2)
+                love.graphics.setFont(font)
+                love.graphics.setColor(0.06, 0.06, 0.06, 1)
+                love.graphics.print(text:sub(first, last), x1, label.screenY)
+
+                start = last + 1
+            end
+        end
+    end
+
+    love.graphics.pop()
+end
+
+-- Applies the active query to the list. Plain text uses highlights without hiding rows; the
+-- field-prefix forms rebuild the visible rows from the unfiltered style list instead.
+local function applyStylegroundSearch(list, query, jumpToFirst)
+    local state = list.stylegroundSearch
+
+    state.query = query or ""
+    state.mode, state.filterArgument = parseStylegroundSearchQuery(state.query)
+
+    local allItems = list.stylegroundAllItems or list.unfilteredItems or {}
+    local fieldFilter = state.mode ~= "text" and state.filterArgument ~= ""
+
+    if fieldFilter then
+        local filtered = filterStylegroundsByField(allItems, state.mode, state.filterArgument)
+
+        list:updateItems(filtered)
+        state.filteredActive = true
+
+    elseif state.filteredActive then
+        list:updateItems(allItems)
+        state.filteredActive = false
+    end
+
+    if state.mode == "text" then
+        local matches = getStylegroundSearchMatches(list)
+
+        if #matches == 0 then
+            state.current = 0
+
+        elseif jumpToFirst then
+            selectStylegroundSearchMatch(list, matches, 1)
+
+        else
+            state.current = math.max(1, math.min(state.current or 1, #matches))
+        end
+
+    else
+        state.current = 0
+    end
+
+    list:repaint()
+end
+
 function stylegroundWindow.getStylegroundList(map, interactionData, fg)
     local items = stylegroundWindow.getStylegroundListItems(map, fg)
     local initialItem = findStylegroundItemIndex(items, getRememberedStyleground(fg)) or 1
@@ -2560,7 +2781,7 @@ function stylegroundWindow.getStylegroundList(map, interactionData, fg)
         listItemDoubleClicked = listItemDoubleClickedHandler(interactionData),
     }
 
-    local column, list = listWidgets.getList(function(element, listItem)
+    local _, list = listWidgets.getList(function(element, listItem)
         -- Selecting something else ends a pending form edit session (one undo step per session)
         stylegroundWindow.endAutoEdit(interactionData)
 
@@ -2577,6 +2798,67 @@ function stylegroundWindow.getStylegroundList(map, interactionData, fg)
         stylegroundWindow.updateStylegroundForm(interactionData)
         stylegroundWindow.updateStylegroundPreview(interactionData)
     end, items, listOptions)
+
+    list.stylegroundAllItems = list.unfilteredItems or items
+
+    local searchState = {
+        query = "",
+        mode = "text",
+        filterArgument = "",
+        filteredActive = false,
+        current = 0
+    }
+    list.stylegroundSearch = searchState
+
+    local searchField = uiElements.field("", function(_, newText)
+        applyStylegroundSearch(list, newText, true)
+    end):with(uiUtils.fillWidth)
+
+    local searchPlaceholder = languageRegistry.getLanguage().ui.styleground_window.search_placeholder
+    searchField:setPlaceholder(searchPlaceholder and tostring(searchPlaceholder) or "Search backgrounds...")
+    searchField:hook({
+        onKeyPress = function(orig, self, key, scancode, isrepeat)
+            if not self.preeditText then
+                if key == "escape" then
+                    self:setText("")
+                    widgetUtils.focusMainEditor()
+
+                    return true
+
+                elseif key == "return" or key == "kpenter" then
+                    moveStylegroundSearch(list, keyboardHelper.modifierHeld("shift") and -1 or 1)
+
+                    return true
+
+                elseif key == "down" then
+                    moveStylegroundSearch(list, 1)
+
+                    return true
+
+                elseif key == "up" then
+                    moveStylegroundSearch(list, -1)
+
+                    return true
+                end
+            end
+
+            return orig(self, key, scancode, isrepeat)
+        end
+    })
+
+    list.stylegroundSearchField = searchField
+
+    -- Rows draw their own text, so overlays are painted after each list frame. This also keeps
+    -- search highlights visible when the list changes without rebuilding the search field.
+    list:hook({
+        draw = function(orig, self, ...)
+            local result = orig(self, ...)
+
+            drawStylegroundSearchHighlights(self)
+
+            return result
+        end
+    })
 
     -- Keep a little empty scroll space below the last row. The drag insertion line is drawn just
     -- below the last row; without this padding the scrollbox scissor clips it when dropping at
@@ -2786,7 +3068,12 @@ function stylegroundWindow.getStylegroundList(map, interactionData, fg)
         return primaryItem
     end
 
-    return column, list, items
+    -- Keep the scrollbox a direct sibling of the search field. The tabbed window flattens this
+    -- column into the tab content; wrapping the original column would put the scrollbox one
+    -- level deeper and break its width/fill layout (leaving a spurious horizontal scrollbar).
+    local searchColumn = uiElements.column({searchField, list.scrolledList}):with(uiUtils.fillHeight(false))
+
+    return searchColumn, list, items
 end
 
 -- The window is a singleton while the stylegrounds tool is active
@@ -2908,6 +3195,30 @@ end
 
 function stylegroundWindow.isOpen()
     return currentWindow ~= nil and currentWindow.parent ~= nil
+end
+
+-- Focuses the search field of the active styleground tab. Returns false when the window is not
+-- open so Ctrl+F can still focus the right sidebar's material search in that case.
+function stylegroundWindow.focusSearch()
+    local interactionData = currentInteractionData
+    local list = interactionData
+        and (interactionData.stylegroundListElement or interactionData.stylegroundListElementFg)
+    local searchField = list and list.stylegroundSearchField
+
+    if not currentWindow or not currentWindow.parent or not searchField or not searchField.parent then
+        return false
+    end
+
+    widgetUtils.focusElement(searchField)
+
+    local length = utf8.len(searchField:getText() or "") or 0
+
+    if length > 0 then
+        searchField:setCursorIndex(0, false)
+        searchField:setCursorIndex(length, true)
+    end
+
+    return true
 end
 
 function stylegroundWindow.closeForTool()
@@ -3349,7 +3660,15 @@ function stylegroundWindow.getWindowContent(map)
             listTarget = list:getSelectedIndex()
         end
 
+        list.stylegroundAllItems = newItems
         list:updateItems(newItems, listTarget)
+
+        local searchState = list.stylegroundSearch
+
+        if searchState then
+            searchState.filteredActive = false
+            applyStylegroundSearch(list, searchState.query, false)
+        end
 
         return newItems
     end

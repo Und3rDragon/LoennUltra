@@ -54,6 +54,7 @@ ui.notifications.languageChanged=语言更改将在重启 Clöver 后生效。
 ui.styleground_window.window_title=背景
 ui.styleground_window.tab_foreground=前景
 ui.styleground_window.tab_background=背景
+ui.styleground_window.search_placeholder=搜索背景...
 ui.styleground_window.preview.unknown_texture=没有可用预览
 ui.styleground_window.preview.no_preview=没有可用预览
 ui.styleground_window.preview.static_warning=*预览图仅供参考
@@ -282,7 +283,7 @@ settings.ui.searching.description.searchRearrangeModifier=使用“上一个元�
 settings.ui.searching.description.searchExitKey=退出工具栏搜索框，保留当前搜索词。
 settings.ui.searching.description.searchExitAndClearKey=清空工具栏搜索框并退出。
 settings.ui.searching.description.searchSelectKey=选择当前素材并退出工具栏搜索框。
-settings.ui.hotkeys.description.focusMaterialSearch=把光标移到右侧工具栏的搜索框，筛选当前工具可放置的素材，例如实体、触发器或砖块。
+settings.ui.hotkeys.description.focusMaterialSearch=把光标移到右侧工具栏的搜索框，筛选当前工具可放置的素材，例如实体、触发器或砖块。打开背景编辑窗口时，则聚焦窗口内的背景搜索框。
 settings.ui.hotkeys.attribute.bypassDangerousActionWarningModifier=跳过危险操作确认（修饰键）
 settings.ui.hotkeys.description.bypassDangerousActionWarningModifier=按住时跳过确认提示，直接应用修改。
 
