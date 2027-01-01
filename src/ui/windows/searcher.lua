@@ -693,6 +693,10 @@ function searcher.open()
         end
     end
 
+    local function findAll(formFields)
+        doSearch(formFields, false)
+    end
+
     local formButtons = {
         {
             text = getText("find_next"),
@@ -716,9 +720,7 @@ function searcher.open()
         },
         {
             text = getText("find_all"),
-            callback = function(formFields)
-                doSearch(formFields, false)
-            end,
+            callback = findAll,
         },
     }
 
@@ -727,6 +729,23 @@ function searcher.open()
         fieldOrder = fieldOrder,
         columns = 6,
     })
+    for _, field in ipairs(formFields) do
+        if field.name == "query" then
+            field.field:hook({
+                onKeyPress = function(original, self, key, scancode, isrepeat)
+                    if (key == "return" or key == "kpenter") and not self.preeditText then
+                        if not isrepeat then
+                            findAll(formFields)
+                        end
+                        return true
+                    end
+                    return original(self, key, scancode, isrepeat)
+                end,
+            })
+            break
+        end
+    end
+
     local buttonRow, buttonElements = form.getFormButtonRow(formButtons, formFields, {})
 
     if form.addTabFocusing then

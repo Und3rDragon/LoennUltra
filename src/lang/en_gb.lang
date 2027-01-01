@@ -1771,7 +1771,7 @@ settings.hotkeys.attribute.save=Save
 settings.hotkeys.attribute.saveAs=Save As
 settings.hotkeys.attribute.undo=Undo
 settings.hotkeys.attribute.redo=Redo
-settings.hotkeys.attribute.search=Search
+settings.hotkeys.attribute.search=Map Search
 settings.hotkeys.attribute.toggleFullscreen=Toggle Fullscreen
 settings.hotkeys.attribute.toggleCoordinatePanel=Coordinate Panel
 
@@ -1781,7 +1781,7 @@ settings.hotkeys.description.save=Save the map to its current location.
 settings.hotkeys.description.saveAs=Save the map as a new file.
 settings.hotkeys.description.undo=Revert the previous action.
 settings.hotkeys.description.redo=Re-apply a previously undone action.
-settings.hotkeys.description.search=Open the search window.
+settings.hotkeys.description.search=Open the Map Search window to find existing entities, triggers and other map content by type and scope. Press Enter in the search field to run Find All.
 settings.hotkeys.description.toggleFullscreen=Toggle fullscreen on the application.
 settings.hotkeys.description.toggleCoordinatePanel=Open or close the panel showing the tile, room pixel and map coordinates under the cursor.
 

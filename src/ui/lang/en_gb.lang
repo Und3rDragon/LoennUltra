@@ -219,7 +219,7 @@ ui.settings_window.group.hotkeys.tools=Tools
 ui.settings_window.group.hotkeys.selections=Selections
 ui.settings_window.group.hotkeys.rooms=Rooms
 ui.settings_window.group.hotkeys.lists=Lists
-ui.settings_window.group.hotkeys.search=Search
+ui.settings_window.group.hotkeys.search=Toolbar Search
 ui.settings_window.group.hotkeys.debug=Debug
 
 ui.settings_window.tab.graphics=Graphics
@@ -304,12 +304,12 @@ settings.ui.searching.description.searchRearrangeModifier=Pressing 'Previous Ele
 settings.ui.searching.attribute.searchExitKey=Exit Search
 settings.ui.searching.attribute.searchExitAndClearKey=Clear And Exit Search
 settings.ui.searching.attribute.searchSelectKey=Select And Exit Search
-settings.ui.hotkeys.attribute.focusMaterialSearch=Focus Search
+settings.ui.hotkeys.attribute.focusMaterialSearch=Focus Toolbar Search
 
-settings.ui.searching.description.searchExitKey=Exit the search field.
-settings.ui.searching.description.searchExitAndClearKey=Clear the search field and exit it.
-settings.ui.searching.description.searchSelectKey=Select the current element and exit the search field.
-settings.ui.hotkeys.description.focusMaterialSearch=Focus the search field.
+settings.ui.searching.description.searchExitKey=Exit the toolbar search field and keep the current search text.
+settings.ui.searching.description.searchExitAndClearKey=Clear and exit the toolbar search field.
+settings.ui.searching.description.searchSelectKey=Select the current material and exit the toolbar search field.
+settings.ui.hotkeys.description.focusMaterialSearch=Focus the right sidebar search field to filter materials available in the current tool, such as entities, triggers or tiles.
 
 # Dependency Window
 ui.dependency_window.window_title=Dependencies
@@ -448,7 +448,7 @@ ui.menubar.exit=Exit
 ui.menubar.edit=Edit
 ui.menubar.undo=Undo
 ui.menubar.redo=Redo
-ui.menubar.search=Search...
+ui.menubar.search=Map Search...
 ui.menubar.settings=Settings
 
 ui.menubar.view=View
@@ -567,7 +567,7 @@ ui.menubar.debug_reload_lua_instance=Restart Lua Instance
 ui.menubar.debug_mode=Toggle Debug Mode
 
 # Searcher
-ui.searcher.title=Search
+ui.searcher.title=Map Search
 ui.searcher.query=Query
 ui.searcher.kind=Type
 ui.searcher.scope=Range
@@ -584,7 +584,7 @@ ui.searcher.kind_sound=Sound
 ui.searcher.kind_sprite=Sprite
 ui.searcher.scope_all=All Rooms
 ui.searcher.scope_current=Current Room
-ui.searcher.status_initial=Results: (run Find All or Find Next)
+ui.searcher.status_initial=Results: (press Enter to Find All, or click Find Next)
 ui.searcher.status_zero=0 results
 ui.searcher.status_results=%d results, click to jump
 ui.searcher.find_next=Find Next
